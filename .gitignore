@@ -1,3 +1,4 @@
 *.parquet
 *.tar.gz
 .ipynb_checkpoints/
+*.faiss
