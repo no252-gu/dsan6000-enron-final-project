@@ -1,3 +1,4 @@
+
 """
 Question 3, steps 1-2: clean the Enron emails and turn each one into an embedding, using Spark.
 
@@ -11,6 +12,8 @@ the model once per partition.
 Usage (on EC2, inside tmux, with the venv active):
     python embed_emails.py --limit 2000     # quick test: 2,000 emails, a couple of minutes
     python embed_emails.py                  # full run: ~230K emails, roughly 45-90 min on a t3.large
+                                            (on an 8 GB machine, add a swap file first)
+
 
 """
 import argparse
@@ -67,6 +70,8 @@ def embed_partitions(batches):
     if os.environ.get("ENRON_FAKE_EMBED"):          # only used for offline testing
         model = None
     else:
+        import torch
+        torch.set_num_threads(1)        # one thread per Spark task, so tasks don't fight over CPUs
         from sentence_transformers import SentenceTransformer
         model = SentenceTransformer(MODEL_NAME, device="cpu")
         model.max_seq_length = 256
@@ -78,7 +83,7 @@ def embed_partitions(batches):
             vecs = rng.normal(size=(len(texts), EMBED_DIM)).astype("float32")
             vecs /= np.linalg.norm(vecs, axis=1, keepdims=True)
         else:
-            vecs = model.encode(texts, batch_size=64, normalize_embeddings=True,
+            vecs = model.encode(texts, batch_size=32, normalize_embeddings=True,
                                 show_progress_bar=False).astype("float32")
         out = pdf.copy()
         out["embedding"] = list(vecs)
@@ -91,7 +96,7 @@ def main():
     ap.add_argument("--input", default=DEFAULT_INPUT)
     ap.add_argument("--output", default=DEFAULT_OUTPUT)
     ap.add_argument("--limit", type=int, default=0, help="only embed this many emails (quick test)")
-    ap.add_argument("--partitions", type=int, default=32)
+    ap.add_argument("--partitions", type=int, default=64)
     args = ap.parse_args()
 
     if args.limit and args.output == DEFAULT_OUTPUT:
@@ -104,8 +109,12 @@ def main():
     builder = (
         SparkSession.builder.appName("EnronEmbeddings")
         .master(args.master)
-        .config("spark.driver.memory", "4g")
-        .config("spark.sql.execution.arrow.maxRecordsPerBatch", "512")
+        # memory-friendly settings for an 8 GB machine: a smaller Java heap (leaves room for the
+        # Python workers running the model) and smaller input chunks
+        .config("spark.driver.memory", "2g")
+        .config("spark.sql.files.maxPartitionBytes", str(32 * 1024 * 1024))
+        .config("spark.sql.shuffle.partitions", "64")
+        .config("spark.sql.execution.arrow.maxRecordsPerBatch", "256")
         # pandas wrote the dates with nanosecond precision; read them as plain numbers and convert below
         .config("spark.sql.legacy.parquet.nanosAsLong", "true")
     )
