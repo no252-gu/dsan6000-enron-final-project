@@ -1,0 +1,29 @@
+---
+title: "Enron Spark Progress Report"
+subtitle: "DSAN 6000 | Big Data and Cloud Computing"
+author: "Noelle Martell, Nkemdibe Okweye, and Hillary Metcheka"
+format:
+  pdf:
+    geometry: margin=1in
+    fontsize: 11pt
+---
+
+## Data and Spark Analysis
+
+We prepared the cleaned Enron email data and stored it in Amazon S3. Our Spark standalone cluster has three t3.large EC2 instances: one master and two workers. For this run, one worker was registered with the master, so the job ran on two instances and read the Parquet files directly from S3 through the s3a connector. For Question 1, we used PySpark on our EC2 cluster to read 255,170 messages from the shared Parquet files. The count matched the team's exploratory data analysis.
+
+To measure how concentrated internal communication was, we counted one connection per email and distinct direct recipient, keeping pairs between different @enron.com addresses. Spark grouped connections by month and ranked the sender recipient pairs by volume. We divided the connection count for each month's ten busiest pairs by that month's total. Only the monthly summary was collected in Python for plotting. The analysis is documented in `enron_network.ipynb` ([GitHub repo](https://github.com/no252-gu/dsan6000-enron-final-project)).
+
+## Preliminary Findings
+
+The top 10 shares fluctuated in 2001. It rose from 0.86% in June to a peak of 2.85% in July. Connections among the ten busiest pairs increased from 378 to 841, while overall connections fell from 44,062 to 29,464. In October, the top-ten share reached its lowest point of 0.82%, even though overall connections reached their highest monthly count of 84,905. A lower share means internal email was spread across more pairs, so October's low share during record volume suggests communication became more widespread around the earnings restatement rather than concentrated among a few people.
+
+![Share of internal email connections among each month's ten busiest sender–recipient pairs, 2001.](spark_chart.png){width=70%}
+
+## Spark Troubleshooting
+
+The worker could join the cluster, but its full disk prevented executor startup. Removing cached dependency files from old Spark runs freed 2 GB, and the session started successfully. We enabled support for nanosecond timestamps so Spark could read the Parquet files.
+
+## Next Steps
+
+We plan to register both workers for the next runs and to check how well the archive covers the months after the bankruptcy filing before comparing them with earlier months. The workload analysis, Persons of Interest comparison, and semantic search are planned for the next stage. For the POI comparison, we plan to use Spark NLP to extract sentiment and language features from the email text.
