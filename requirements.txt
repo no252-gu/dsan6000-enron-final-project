@@ -1,0 +1,28 @@
+# Python packages for every script and notebook in this repo.
+# Spark also needs Java 17+; the hadoop-aws jar for S3 is downloaded automatically by Spark.
+# On a CPU-only EC2 instance, install the CPU build of torch first to save disk space:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+# Ingestion and S3
+boto3
+requests
+pyarrow
+
+# Spark and data handling
+pyspark>=4.0
+pandas
+numpy
+
+# Network analysis and statistics (Q1, Q2)
+networkx
+scipy
+scikit-learn
+vaderSentiment
+
+# Embeddings and semantic search (Q3)
+sentence-transformers
+faiss-cpu
+
+# Charts and notebooks
+matplotlib
+jupyter
