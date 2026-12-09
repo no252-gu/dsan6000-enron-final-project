@@ -9,7 +9,7 @@ language:
 date: 2026-12-13
 date-format: long
 abstract: |
-  In 2001, Enron went from one of America's largest companies to bankruptcy in under four months, and left behind one of the few large, real corporate email archives available for research. We use the Enron Email Corpus (517,401 raw files from 150 mailboxes) to ask three questions, each zooming in further. **When** did the company's communication change? **Who** sat at the center, and did the 28 people later charged write differently? **What** were people saying, and can the emails that mattered be found by meaning rather than keywords? A pipeline on AWS streams the raw corpus into an S3 data lake and deduplicates it into 255,170 unique emails. Apache Spark then builds a monthly network, a table of 199,698 email–recipient pairs with reply times, per-person profiles, and 384-dimensional embeddings for 226,504 emails, searched with a FAISS index. We find that after Enron disclosed a $618 million loss on October 16, 2001, the share of emails answered rose from 10% to 17% and the median reply time halved, while email spread across far more pairs. After the bankruptcy, weekend email doubled. The people later charged were hubs, hearing from a median of 195 people, but their language was indistinguishable from everyone else's, and a classifier built on email behavior flagged only 2 of 11. Semantic search, by contrast, surfaced the Raptor unwind entries and the document-preservation notices from plain-English questions. Patterns show where to look; reading the emails shows what happened.
+  In 2001, Enron went from one of America's largest companies to bankruptcy in under four months, and left behind one of the few large, real corporate email archives available for research. We use the Enron Email Corpus (517,401 raw files from 150 mailboxes) to ask three questions, each zooming in further. **When** did the company's communication change? **Who** sat at the center, and did the 28 persons of interest (POIs) write differently? **What** were people saying, and can the emails that mattered be found by meaning rather than keywords? A pipeline on AWS streams the raw corpus into an S3 data lake and deduplicates it into 255,170 unique emails. Apache Spark then builds a monthly network, a table of 199,698 email–recipient pairs with reply times, per-person profiles, and 384-dimensional embeddings for 226,504 emails, searched with a FAISS index. We find that after Enron disclosed a $618 million loss on October 16, 2001, the share of emails answered rose from 10% to 17% and the median reply time halved, while email spread across far more pairs. After the bankruptcy, weekend email doubled. The POIs were hubs, hearing from a median of 195 people, but their language was indistinguishable from everyone else's, and a classifier built on email behavior flagged only 2 of 11. Semantic search, by contrast, surfaced the Raptor unwind entries and the document-preservation notices from plain-English questions. Patterns show where to look; reading the emails shows what happened.
 keywords: [Enron, Apache Spark, AWS, network analysis, semantic search, FAISS]
 ---
 
@@ -49,7 +49,7 @@ One rule holds throughout: **we describe behavior, not guilt.** Email shows how 
 
 [The corpus]{.kicker .neutral}
 
-The corpus is the May 2015 release distributed by Carnegie Mellon University [@cohen2015enron]: 517,401 raw email files from the mailboxes of 150 Enron employees, most of them senior, whose accounts were collected during the federal investigation [@klimt2004enron; @shetty2004enron]. Each file is a plain-text message with a header block (sender, recipients, date, subject) and a body. Alongside it we use a list of the 28 **Persons of Interest (POIs)**, people charged in connection with the collapse, with each person's known email addresses and the outcome of their case.
+The corpus is the May 2015 release distributed by Carnegie Mellon University [@cohen2015enron]: 517,401 raw email files from the mailboxes of 150 Enron employees, most of them senior, whose accounts were collected during the federal investigation [@klimt2004enron; @shetty2004enron]. Each file is a plain-text message with a header block (sender, recipients, date, subject) and a body. Alongside it we use a list of the 28 **Persons of Interest (POIs)**, people named in the Enron investigation: some were charged, others settled or testified in exchange for immunity. The list includes each person's known email addresses and the outcome of their case.
 
 The data is messy in ways that matter. Just over half of the raw files (262,231, or 51%) were duplicate copies of the same message: one email sits in the sender's *sent* folder and in every recipient's inbox. Some timestamps are impossible (the raw range runs from 1979 to 2044), and emails written before Enron moved to Outlook in mid-2001 were stored with a shifted clock. @tbl-quality summarizes the cleaned table.
 
@@ -183,7 +183,7 @@ Before and after each event (30-day windows). On the web page, pick an event to 
 - **Skilling's resignation (Aug 14) barely registered.** Only small shifts in after-hours share and reply time, both near *p* = 0.04.
 :::
 
-## Who: did the people charged communicate differently? {#sec-who}
+## Who: did the persons of interest communicate differently? {#sec-who}
 
 [Zoom level 2 · the people]{.kicker}
 
@@ -232,7 +232,7 @@ If POIs behave like hubs, can a model flag them from email alone? We trained log
 
 : POI classifiers. Average precision is about 15 times the random baseline, but the models are not reliable at finding individuals. {#tbl-models}
 
-The best model places **2 of 11 POIs** in its top 11: Kenneth Lay at #2 and Timothy Belden at #10 (@fig-ranking). Its other top picks are mostly senior employees and mailbox owners, which is exactly what the effect sizes predict: the model learns *seniority and centrality*, which POIs share with many people who were never charged. We show non-POIs by role only; a high score is not an accusation.
+The best model places **2 of 11 POIs** in its top 11: Kenneth Lay at #2 and Timothy Belden at #10 (@fig-ranking). Its other top picks are mostly senior employees and mailbox owners, which is exactly what the effect sizes predict: the model learns *seniority and centrality*, which POIs share with many senior people who were never persons of interest. We show non-POIs by role only; a high score is not an accusation.
 
 {{< include figures/_w_top11.md >}}
 
@@ -303,14 +303,14 @@ Search is not magic. Ranks matter: the two Raptor emails are fifth and ninth for
 
 ## Discussion
 
-The three questions fit together. Q1 shows **when**: October 2001, the month of the loss disclosure, is when the company's communication changed most. Email peaked, spread across more people, became more two-way, and got answered faster, while centrality concentrated in a few executives. Q2 shows **who**: the people later charged sat at the center of that network, but their writing did not give them away, and a model trained on behavior could not reliably pick them out. Q3 shows **what**: the substance was in the words, and searching by meaning makes the key documents findable in seconds.
+The three questions fit together. Q1 shows **when**: October 2001, the month of the loss disclosure, is when the company's communication changed most. Email peaked, spread across more people, became more two-way, and got answered faster, while centrality concentrated in a few executives. Q2 shows **who**: the persons of interest sat at the center of that network, but their writing did not give them away, and a model trained on behavior could not reliably pick them out. Q3 shows **what**: the substance was in the words, and searching by meaning makes the key documents findable in seconds.
 
 ```{=html}
 <div class="qa-grid">
   <div><div class="tag">When</div><div class="num">Oct 2001</div><div class="sub">19,377 staff emails · reply rate 10% → 17%</div>
     <div class="big">Email peaked in October 2001, spread across more people, and got answered faster.</div></div>
   <div><div class="tag">Who</div><div class="num">2 of 11</div><div class="sub">POIs in the model's top picks</div>
-    <div class="big">The people charged sat at the center, but wrote like everyone else.</div></div>
+    <div class="big">The persons of interest sat at the center, but wrote like everyone else.</div></div>
   <div><div class="tag">What</div><div class="num">&lt; 1 s</div><div class="sub">per plain-English question, 226,504 emails</div>
     <div class="big">The key emails are findable in seconds, by meaning.</div></div>
 </div>
