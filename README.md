@@ -3,6 +3,8 @@
 **DSAN 6000 · Big Data and Cloud Computing**  
 **Team:** Noelle Martell, Nkemdibe Okweye, and Hillary Metcheka
 
+**Final report:** [web version](https://no252-gu.github.io/dsan6000-enron-final-project/) · [PDF](docs/index.pdf)
+
 ## Project Overview
 
 We use the Enron Email Corpus (517,401 raw emails from 150 mailboxes) to study how a company communicated while it collapsed. A Spark pipeline on AWS turns the raw emails into a set of tables in S3, and three questions zoom in at different levels:
@@ -25,7 +27,10 @@ We use the Enron Email Corpus (517,401 raw emails from 150 mailboxes) to study h
 | `embed_emails.py` | Q3: cleans each email and embeds it with Spark (`embeddings` table) |
 | `semantic_search.ipynb` | Q3: FAISS index and plain-language search, with the sender's network role and reply times |
 | `figures/` | Charts exported from the Q1 and Q2 notebooks for the presentation |
-| `reports/` | Spark progress report (`spark_report.qmd`) and its chart |
+| `report/` | Final report source (Quarto manuscript): `index.qmd`, data extracts, and the scripts that build its figures |
+| `docs/` | Rendered final report (web page and `index.pdf`), served by GitHub Pages |
+| `presentation/` | Final presentation deck (`Enron_When_Who_What.pptx`) |
+| `reports/` | Spark progress report (`spark_report.qmd`, rendered PDF) and its chart |
 | `requirements.txt` | Python packages for everything above |
 
 ## Data Pipeline
@@ -44,6 +49,8 @@ Raw data lives in the **data lake** bucket `dsan6000-enron-lake-n2h`; every tabl
 | `mart/enron/edges/` | `enron_network_monthly.ipynb` | 399,942 monthly sender–recipient edges, weighted by volume and reply speed |
 
 **Run order:** `ingest_enron.py` → `enron_eda.ipynb` → `embed_emails.py` → `enron_poi.ipynb` → `enron_network_monthly.ipynb` → `semantic_search.ipynb`. Everything runs on an EC2 instance with the `LabInstanceProfile` role (for S3 access), Java 17+, and `pip install -r requirements.txt`. The Spark jobs run in local mode on a t3.large; add 8 GB of swap first.
+
+**Rebuilding the report:** `python report/scripts/extract_data.py` pulls the result tables from the executed notebooks, `python report/scripts/make_figures.py` and `python report/scripts/make_widgets.py` draw the figures, and `quarto render report` writes the web page and PDF to `docs/`.
 
 ## Q1: How did communication and workload change as Enron fell apart?
 
