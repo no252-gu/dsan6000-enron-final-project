@@ -1,0 +1,11 @@
+item,value
+Unique emails,255170
+Mailboxes (employees),150
+Unique senders,20307
+Earliest date,1979-12-31 16:00:00
+Latest date,2044-01-04 14:48:58
+Missing/unparseable dates,0
+Missing sender,1381
+No recipients at all,10504
+Quoted-printable encoded,3.9%
+Attachment-only emails,514

@@ -1,0 +1,43 @@
+project:
+  type: manuscript
+  output-dir: ../docs
+
+manuscript:
+  article: index.qmd
+  code-links:
+    - text: GitHub repository
+      icon: github
+      href: https://github.com/no252-gu/dsan6000-enron-final-project
+
+bibliography: references.bib
+
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    toc-title: Contents
+    number-sections: true
+    theme: cosmo
+    css: style.css
+    title-block-banner: true
+    grid:
+      body-width: 860px
+    include-in-header:
+      text: |
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+        <script src="https://cdn.plot.ly/plotly-4.1.1.min.js" charset="utf-8"></script>
+    fig-cap-location: bottom
+    lightbox: false
+  pdf:
+    documentclass: article
+    papersize: letter
+    geometry:
+      - margin=1in
+    fontsize: 11pt
+    number-sections: true
+    colorlinks: true
+    linkcolor: "Blue"
+    fig-pos: "H"
+    toc: false

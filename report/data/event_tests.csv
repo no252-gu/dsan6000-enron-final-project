@@ -1,0 +1,25 @@
+event,metric,30 days before,30 days after,change,p
+Skilling resigns,emails per day,191.533,191.867,0.333,
+Skilling resigns,people in network,4400.0,4420.0,20.0,
+Skilling resigns,reciprocity,0.114,0.111,-0.003,
+Skilling resigns,top-10 pairs' share (%),2.128,1.483,-0.646,
+Skilling resigns,after-hours share (%),13.544,14.957,1.414,0.043
+Skilling resigns,weekend share (%),2.514,2.152,-0.361,0.249
+Skilling resigns,reply rate (%),5.941,5.204,-0.737,0.165
+Skilling resigns,median reply hours,1.693,2.814,1.121,0.045
+Earnings restatement,emails per day,368.167,631.1,262.933,
+Earnings restatement,people in network,6703.0,6789.0,86.0,
+Earnings restatement,reciprocity,0.155,0.198,0.043,
+Earnings restatement,top-10 pairs' share (%),4.101,3.221,-0.88,
+Earnings restatement,after-hours share (%),13.402,13.795,0.392,0.353
+Earnings restatement,weekend share (%),2.954,2.825,-0.129,0.546
+Earnings restatement,reply rate (%),10.26,16.595,6.335,0.0
+Earnings restatement,median reply hours,1.345,0.703,-0.642,0.0
+Bankruptcy filing,emails per day,472.3,189.933,-282.367,
+Bankruptcy filing,people in network,6390.0,3246.0,-3144.0,
+Bankruptcy filing,reciprocity,0.187,0.192,0.005,
+Bankruptcy filing,top-10 pairs' share (%),1.622,16.333,14.71,
+Bankruptcy filing,after-hours share (%),12.424,13.86,1.437,0.007
+Bankruptcy filing,weekend share (%),2.798,5.887,3.088,0.0
+Bankruptcy filing,reply rate (%),14.998,11.915,-3.083,0.0
+Bankruptcy filing,median reply hours,0.606,0.821,0.215,0.004

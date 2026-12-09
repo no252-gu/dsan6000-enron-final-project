@@ -1,0 +1,21 @@
+person,is_poi,verdict,is_owner,emails_sent,score
+ted.murphy@enron.com,False,,False,64,0.984751
+Kenneth Lay,True,convicted,True,60,0.972804
+joseph.hirl@enron.com,False,,False,41,0.97079
+matt.motley@enron.com,False,,True,20,0.967004
+sally.beck@enron.com,False,,True,1560,0.936432
+jane.mcbride@enron.com,False,,False,55,0.922019
+mike.mcconnell@enron.com,False,,True,787,0.921046
+leslie.reeves@enron.com,False,,False,36,0.915169
+john.sherriff@enron.com,False,,False,40,0.892278
+Timothy Belden,True,convicted,False,257,0.8851
+janette.elbertson@enron.com,False,,False,179,0.880673
+chairman.enron@enron.com,False,,False,30,0.872144
+stanley.horton@enron.com,False,,True,466,0.838907
+jordan.mintz@enron.com,False,,False,35,0.837572
+mark.taylor@enron.com,False,,True,1966,0.833401
+mary.solmonson@enron.com,False,,False,76,0.822049
+Wes Colwell,True,not convicted,False,26,0.81456
+christian.yoder@enron.com,False,,False,119,0.814195
+michelle.cash@enron.com,False,,True,1227,0.809992
+paul.dawson@enron.com,False,,False,25,0.785148

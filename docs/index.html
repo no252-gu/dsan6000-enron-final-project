@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.32">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Noelle Martell, Nkemdibe Okweye, Hillary Metcheka">
+<meta name="dcterms.date" content="2026-12-13">
+<meta name="keywords" content="Enron, Apache Spark, AWS, network analysis, semantic search, FAISS">
+
+<title>When, Who, What</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-2f7b4ab3ab1daec872c08343593dff67.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Sora:wght@500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.plot.ly/plotly-4.1.1.min.js" charset="utf-8"></script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="style.css">
+<meta name="citation_title" content="When, Who, What">
+<meta name="citation_abstract" content="In 2001, Enron went from one of America&amp;amp;#039;s largest companies to bankruptcy in under four months, and left behind one of the few large, real corporate email archives available for research. We use the Enron Email Corpus (517,401 raw files from 150 mailboxes) to ask three questions, each zooming in further. **When** did the company's communication change? **Who** sat at the center, and did the 28 people later charged write differently? **What** were people saying, and can the emails that mattered be found by meaning rather than keywords? A pipeline on AWS streams the raw corpus into an S3 data lake and deduplicates it into 255,170 unique emails. Apache Spark then builds a monthly network, a table of 199,698 email–recipient pairs with reply times, per-person profiles, and 384-dimensional embeddings for 226,504 emails, searched with a FAISS index. We find that after Enron disclosed a $618 million loss on October 16, 2001, the share of emails answered rose from 10% to 17% and the median reply time halved, while email spread across far more pairs. After the bankruptcy, weekend email doubled. The people later charged were hubs, hearing from a median of 195 people, but their language was indistinguishable from everyone else's, and a classifier built on email behavior flagged only 2 of 11. Semantic search, by contrast, surfaced the Raptor unwind entries and the document-preservation notices from plain-English questions. Patterns show where to look; reading the emails shows what happened.
+">
+<meta name="citation_keywords" content="Enron,Apache Spark,AWS,network analysis,semantic search,FAISS">
+<meta name="citation_author" content="Noelle Martell, Nkemdibe Okweye, Hillary Metcheka">
+<meta name="citation_publication_date" content="2026-12-13">
+<meta name="citation_cover_date" content="2026-12-13">
+<meta name="citation_year" content="2026">
+<meta name="citation_online_date" content="2026-12-13">
+<meta name="citation_language" content="en">
+<meta name="citation_reference" content="citation_title=The Enron corpus: A new dataset for email classification research;,citation_author=Bryan Klimt;,citation_author=Yiming Yang;,citation_publication_date=2004;,citation_cover_date=2004;,citation_year=2004;,citation_volume=3201;,citation_conference_title=Machine learning: ECML 2004;,citation_conference=Springer;,citation_series_title=Lecture notes in computer science;">
+<meta name="citation_reference" content="citation_title=Enron email dataset;,citation_author=William W. Cohen;,citation_publication_date=2015;,citation_cover_date=2015;,citation_year=2015;,citation_fulltext_html_url=https://www.cs.cmu.edu/~enron/;,citation_publisher=Carnegie Mellon University;">
+<meta name="citation_reference" content="citation_title=The fall of Enron;,citation_author=Paul M. Healy;,citation_author=Krishna G. Palepu;,citation_publication_date=2003;,citation_cover_date=2003;,citation_year=2003;,citation_issue=2;,citation_volume=17;,citation_journal_title=Journal of Economic Perspectives;">
+<meta name="citation_reference" content="citation_title=Report of investigation by the special investigative committee of the board of directors of Enron corp.;,citation_author=William C. Powers;,citation_author=Raymond S. Troubh;,citation_author=Herbert S. Winokur;,citation_publication_date=2002;,citation_cover_date=2002;,citation_year=2002;,citation_technical_report_institution=Enron Corp.;">
+<meta name="citation_reference" content="citation_title=Communication networks from the Enron email corpus: “It’s always about the people. Enron is no different”;,citation_author=Jana Diesner;,citation_author=Terrill L. Frantz;,citation_author=Kathleen M. Carley;,citation_publication_date=2005;,citation_cover_date=2005;,citation_year=2005;,citation_issue=3;,citation_volume=11;,citation_journal_title=Computational and Mathematical Organization Theory;">
+<meta name="citation_reference" content="citation_title=The Enron email dataset: Database schema and brief statistical report;,citation_author=Jitesh Shetty;,citation_author=Jafar Adibi;,citation_publication_date=2004;,citation_cover_date=2004;,citation_year=2004;,citation_technical_report_institution=Information Sciences Institute, University of Southern California;">
+<meta name="citation_reference" content="citation_title=Apache Spark: A unified engine for big data processing;,citation_author=Matei Zaharia;,citation_author=Reynold S. Xin;,citation_author=Patrick Wendell;,citation_author=Tathagata Das;,citation_author=Michael Armbrust;,citation_author=Ankur Dave;,citation_author=Xiangrui Meng;,citation_author=Josh Rosen;,citation_author=Shivaram Venkataraman;,citation_author=Michael J. Franklin;,citation_author=Ali Ghodsi;,citation_author=Joseph Gonzalez;,citation_author=Scott Shenker;,citation_author=Ion Stoica;,citation_publication_date=2016;,citation_cover_date=2016;,citation_year=2016;,citation_issue=11;,citation_volume=59;,citation_journal_title=Communications of the ACM;">
+<meta name="citation_reference" content="citation_title=Sentence-BERT: Sentence embeddings using Siamese BERT-networks;,citation_author=Nils Reimers;,citation_author=Iryna Gurevych;,citation_publication_date=2019;,citation_cover_date=2019;,citation_year=2019;,citation_conference_title=Proceedings of the 2019 conference on empirical methods in natural language processing and the 9th international joint conference on natural language processing (EMNLP-IJCNLP);">
+<meta name="citation_reference" content="citation_title=MiniLM: Deep self-attention distillation for task-agnostic compression of pre-trained transformers;,citation_author=Wenhui Wang;,citation_author=Furu Wei;,citation_author=Li Dong;,citation_author=Hangbo Bao;,citation_author=Nan Yang;,citation_author=Ming Zhou;,citation_publication_date=2020;,citation_cover_date=2020;,citation_year=2020;,citation_volume=33;,citation_conference_title=Advances in neural information processing systems;">
+<meta name="citation_reference" content="citation_title=Billion-scale similarity search with GPUs;,citation_author=Jeff Johnson;,citation_author=Matthijs Douze;,citation_author=Hervé Jégou;,citation_publication_date=2021;,citation_cover_date=2021;,citation_year=2021;,citation_issue=3;,citation_volume=7;,citation_journal_title=IEEE Transactions on Big Data;">
+<meta name="citation_reference" content="citation_title=VADER: A parsimonious rule-based model for sentiment analysis of social media text;,citation_author=C. J. Hutto;,citation_author=Eric Gilbert;,citation_publication_date=2014;,citation_cover_date=2014;,citation_year=2014;,citation_conference_title=Proceedings of the eighth international AAAI conference on weblogs and social media;">
+<meta name="citation_reference" content="citation_title=Fast unfolding of communities in large networks;,citation_author=Vincent D. Blondel;,citation_author=Jean-Loup Guillaume;,citation_author=Renaud Lambiotte;,citation_author=Etienne Lefebvre;,citation_publication_date=2008;,citation_cover_date=2008;,citation_year=2008;,citation_issue=10;,citation_volume=2008;,citation_journal_title=Journal of Statistical Mechanics: Theory and Experiment;">
+<meta name="citation_reference" content="citation_title=The PageRank citation ranking: Bringing order to the web;,citation_author=Lawrence Page;,citation_author=Sergey Brin;,citation_author=Rajeev Motwani;,citation_author=Terry Winograd;,citation_publication_date=1999;,citation_cover_date=1999;,citation_year=1999;,citation_technical_report_institution=Stanford InfoLab;">
+<meta name="citation_reference" content="citation_title=Controlling the false discovery rate: A practical and powerful approach to multiple testing;,citation_author=Yoav Benjamini;,citation_author=Yosef Hochberg;,citation_publication_date=1995;,citation_cover_date=1995;,citation_year=1995;,citation_issue=1;,citation_volume=57;,citation_journal_title=Journal of the Royal Statistical Society: Series B (Methodological);">
+</head>
+
+<body class="quarto-light">
+
+<header id="title-block-header" class="quarto-title-block default toc-left page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">When, Who, What</h1>
+            <p class="subtitle lead">Zooming in on Enron’s collapse through half a million of its own emails</p>
+          </div>
+
+    
+    <div class="quarto-title-meta-container">
+      <div class="quarto-title-meta-column-start">
+            <div class="quarto-title-meta-author">
+          <div class="quarto-title-meta-heading">Authors</div>
+          <div class="quarto-title-meta-heading">Affiliation</div>
+          
+                <div class="quarto-title-meta-contents">
+            <p class="author">Noelle Martell, Nkemdibe Okweye, Hillary Metcheka </p>
+          </div>
+                <div class="quarto-title-meta-contents">
+                    <p class="affiliation">
+                        Georgetown University, Data Science and Analytics
+                      </p>
+                  </div>
+                    </div>
+        
+        <div class="quarto-title-meta">
+
+                      
+                <div>
+            <div class="quarto-title-meta-heading">Published</div>
+            <div class="quarto-title-meta-contents">
+              <p class="date">December 13, 2026</p>
+            </div>
+          </div>
+          
+                
+              </div>
+      </div>
+      <div class="quarto-title-meta-column-end quarto-other-formats-target">
+      <div class="quarto-alternate-formats"><div class="quarto-title-meta-heading">Other Formats</div><div class="quarto-title-meta-contents"><p><a href="index.pdf"><i class="bi bi-file-pdf"></i>PDF</a></p></div></div></div>
+    </div>
+
+    <div>
+      <div class="abstract">
+        <div class="block-title">Abstract</div>
+        <p>In 2001, Enron went from one of America’s largest companies to bankruptcy in under four months, and left behind one of the few large, real corporate email archives available for research. We use the Enron Email Corpus (517,401 raw files from 150 mailboxes) to ask three questions, each zooming in further. <strong>When</strong> did the company’s communication change? <strong>Who</strong> sat at the center, and did the 28 people later charged write differently? <strong>What</strong> were people saying, and can the emails that mattered be found by meaning rather than keywords? A pipeline on AWS streams the raw corpus into an S3 data lake and deduplicates it into 255,170 unique emails. Apache Spark then builds a monthly network, a table of 199,698 email–recipient pairs with reply times, per-person profiles, and 384-dimensional embeddings for 226,504 emails, searched with a FAISS index. We find that after Enron disclosed a $618 million loss on October 16, 2001, the share of emails answered rose from 10% to 17% and the median reply time halved, while email spread across far more pairs. After the bankruptcy, weekend email doubled. The people later charged were hubs, hearing from a median of 195 people, but their language was indistinguishable from everyone else’s, and a classifier built on email behavior flagged only 2 of 11. Semantic search, by contrast, surfaced the Raptor unwind entries and the document-preservation notices from plain-English questions. Patterns show where to look; reading the emails shows what happened.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="keywords">
+        <div class="block-title">Keywords</div>
+        <p>Enron, Apache Spark, AWS, network analysis, semantic search, FAISS</p>
+      </div>
+    </div>
+
+    <div class="quarto-other-links-text-target">
+    <div class="quarto-code-links"><div class="quarto-title-meta-heading">Code Links</div><div class="quarto-title-meta-contents"><span><a href="https://github.com/no252-gu/dsan6000-enron-final-project"><i class="bi bi-github"></i>GitHub repository</a></span></div></div></div>  </div>
+</header><div id="quarto-content" class="page-columns page-rows-contents page-layout-article toc-left">
+<div id="quarto-sidebar-toc-left" class="sidebar toc-left">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul class="collapse">
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data"><span class="header-section-number">2</span> Data</a></li>
+  <li><a href="#architecture-from-raw-files-to-three-spark-jobs" id="toc-architecture-from-raw-files-to-three-spark-jobs" class="nav-link" data-scroll-target="#architecture-from-raw-files-to-three-spark-jobs"><span class="header-section-number">3</span> Architecture: from raw files to three Spark jobs</a></li>
+  <li><a href="#sec-when" id="toc-sec-when" class="nav-link" data-scroll-target="#sec-when"><span class="header-section-number">4</span> When: how the company’s communication changed</a></li>
+  <li><a href="#sec-who" id="toc-sec-who" class="nav-link" data-scroll-target="#sec-who"><span class="header-section-number">5</span> Who: did the people charged communicate differently?</a></li>
+  <li><a href="#sec-what" id="toc-sec-what" class="nav-link" data-scroll-target="#sec-what"><span class="header-section-number">6</span> What: finding the emails that mattered</a></li>
+  <li><a href="#discussion" id="toc-discussion" class="nav-link" data-scroll-target="#discussion"><span class="header-section-number">7</span> Discussion</a></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations"><span class="header-section-number">8</span> Limitations</a></li>
+  <li><a href="#future-work" id="toc-future-work" class="nav-link" data-scroll-target="#future-work"><span class="header-section-number">9</span> Future work</a></li>
+  <li><a href="#data-and-code-availability" id="toc-data-and-code-availability" class="nav-link" data-scroll-target="#data-and-code-availability"><span class="header-section-number">10</span> Data and code availability</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+</div>
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+</div>
+<main class="content quarto-banner-title-block page-columns page-full" id="quarto-document-content">
+
+
+
+  
+
+
+<div class="hx column-screen">
+  <div class="hx-in">
+    <div class="hx-text">
+      <div class="hx-kicker">DSAN 6000 · Big Data and Cloud Computing · Final project</div>
+      <h1 class="hx-title">When, Who, <span>What</span></h1>
+      <div class="hx-sub">Zooming in on Enron’s collapse through half a million of its own emails</div>
+      <div class="hx-chips"><a href="#sec-when"><b>01</b> When · the company</a><a href="#sec-who"><b>02</b> Who · the people</a><a href="#sec-what"><b>03</b> What · the words</a></div>
+      <div class="hx-meta">
+        <div><span>Authors</span>Noelle Martell · Nkemdibe Okweye · Hillary Metcheka</div>
+        <div><span>Affiliation</span>Georgetown University, Data Science and Analytics</div>
+        <div><span>Published</span>December 13, 2026</div>
+      </div>
+      <div class="hx-btns"><a class="b1" href="index.pdf">Read the PDF</a><a class="b2" href="https://github.com/no252-gu/dsan6000-enron-final-project">Code on GitHub</a></div>
+    </div>
+    
+<svg class="hx-art" viewbox="0 0 460 360" aria-hidden="true">
+  <path id="hx-path" d="M10,330 C120,300 90,190 200,200 C300,210 290,90 380,70 C420,62 440,40 455,20" fill="none" stroke="#1F2A4A" stroke-opacity=".45" stroke-width="2.5" stroke-dasharray="7 8"></path>
+  <g class="hx-env e1"><rect x="40" y="150" width="150" height="96" rx="10" fill="#fff"></rect><path d="M40,160 L115,210 L190,160" fill="none" stroke="#A9B6D9" stroke-width="3"></path>
+     <text x="56" y="232" font-size="12" font-weight="700" fill="#1F2A4A">Oct 16, 2001</text></g>
+  <g class="hx-env e2"><rect x="215" y="200" width="170" height="110" rx="10" fill="#3F5492"></rect><path d="M215,212 L300,268 L385,212" fill="none" stroke="#7383B6" stroke-width="3"></path>
+     <text x="232" y="298" font-size="12" font-weight="700" fill="#fff">FW: Raptor unwind</text></g>
+  <g class="hx-env e3"><rect x="250" y="40" width="120" height="78" rx="10" fill="#fff"></rect><path d="M250,50 L310,92 L370,50" fill="none" stroke="#A9B6D9" stroke-width="3"></path></g>
+  <g class="hx-lens"><circle cx="150" cy="96" r="44" fill="#5BC4B4"></circle><circle cx="146" cy="92" r="20" fill="none" stroke="#fff" stroke-width="6"></circle>
+     <line x1="160" y1="106" x2="176" y2="122" stroke="#fff" stroke-width="7" stroke-linecap="round"></line></g>
+  <g class="hx-plane"><path d="M0,-12 L34,0 L0,12 L7,0 z" fill="#fff"></path><path d="M0,-12 L7,0 L0,12 L-4,3 z" fill="#DCDDEB"></path>
+     <animatemotion dur="9s" repeatcount="indefinite" rotate="auto"><mpath href="#hx-path"></mpath></animatemotion></g>
+</svg>
+  </div>
+</div>
+<div class="abs-card">
+  <div class="abs-lbl">Abstract</div>
+  <p class="abs-lead">In 2001, Enron went from one of America’s largest companies to bankruptcy in under four months, and left behind one of the few large, real corporate email archives available for research.</p>
+  <p>We use the Enron Email Corpus (517,401 raw files from 150 mailboxes) to ask three questions, each zooming in further. <b>When</b> did the company’s communication change? <b>Who</b> sat at the center, and did the 28 people later charged write differently? <b>What</b> were people saying, and can the emails that mattered be found by meaning rather than keywords? A pipeline on AWS streams the raw corpus into an S3 data lake and deduplicates it into 255,170 unique emails. Apache Spark then builds a monthly network, a table of 199,698 email–recipient pairs with reply times, per-person profiles, and 384-dimensional embeddings for 226,504 emails, searched with a FAISS index. We find that after Enron disclosed a $618 million loss on October 16, 2001, the share of emails answered rose from 10% to 17% and the median reply time halved, while email spread across far more pairs. After the bankruptcy, weekend email doubled. The people later charged were hubs, hearing from a median of 195 people, but their language was indistinguishable from everyone else’s, and a classifier built on email behavior flagged only 2 of 11. Semantic search, by contrast, surfaced the Raptor unwind entries and the document-preservation notices from plain-English questions. Patterns show where to look; reading the emails shows what happened.</p>
+  <div class="abs-kw">Enron · Apache Spark · AWS · network analysis · semantic search · FAISS</div>
+</div>
+<div class="hero-stats">
+  <div class="hs"><div class="n" data-count="517401">517,401</div><div class="l">raw email files streamed into our S3 data lake</div></div>
+  <div class="hs"><div class="n" data-count="255170">255,170</div><div class="l">unique emails after removing the 51% that were copies</div></div>
+  <div class="hs"><div class="n" data-count="226504">226,504</div><div class="l">emails embedded as 384-number vectors for search</div></div>
+  <div class="hs accent"><div class="n">3</div><div class="l">questions, each zooming in: the company, the people, the words</div></div>
+</div>
+<script>
+(() => {
+  const els = document.querySelectorAll('.hero-stats .n[data-count]');
+  const run = el => {
+    const end = +el.dataset.count, t0 = performance.now(), dur = 1400;
+    const step = t => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(end * e).toLocaleString('en-US');
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } }));
+  els.forEach(el => io.observe(el));
+})();
+</script>
+<section id="introduction" class="level2" data-number="1">
+<h2 data-number="1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">1</span> Introduction</h2>
+<p><span class="kicker">The story</span></p>
+<p>Enron’s collapse is usually told through its accounting: the special purpose entities that kept debt off the balance sheet, the restatements, the auditor that shredded documents <span class="citation" data-cites="healy2003fall powers2002report">(<a href="#ref-healy2003fall" role="doc-biblioref">Healy and Palepu 2003</a>; <a href="#ref-powers2002report" role="doc-biblioref">Powers, Troubh, and Winokur 2002</a>)</span>. But a company is also a communication system. Thousands of people wrote to each other every day as the crisis unfolded, and because federal investigators collected their mailboxes, those messages became public. The resulting corpus <span class="citation" data-cites="klimt2004enron cohen2015enron">(<a href="#ref-klimt2004enron" role="doc-biblioref">Klimt and Yang 2004</a>; <a href="#ref-cohen2015enron" role="doc-biblioref">Cohen 2015</a>)</span> is one of the few large archives of real workplace email, and it lets us watch a company fall apart from the inside.</p>
+<p>When a company falls apart, three questions come first: <em>when</em> did things change, <em>who</em> was at the center, and <em>what</em> were people saying? We built one project around each, and each zooms in closer than the last.</p>
+<div class="zoom3">
+  <a class="zc" href="#sec-when"><div class="zt">01 · When</div><div class="zh">The company</div>
+    <div class="zq">How did the communication network and workload change as Enron fell apart?</div>
+    <div class="zm">Monthly network · workload · before/after tests</div></a>
+  <a class="zc" href="#sec-who"><div class="zt">02 · Who</div><div class="zh">The people</div>
+    <div class="zq">Did the 28 people later charged communicate differently from everyone else?</div>
+    <div class="zm">21 features per person · effect sizes · a classifier</div></a>
+  <a class="zc" href="#sec-what"><div class="zt">03 · What</div><div class="zh">The words</div>
+    <div class="zq">Can we find the emails that mattered by searching for their meaning?</div>
+    <div class="zm">226,504 embeddings · FAISS · plain-English search</div></a>
+</div>
+<p><strong>Three dates anchor everything that follows.</strong> On August 14, 2001, CEO Jeffrey Skilling resigned after six months in the role. On October 16, Enron reported a $618 million third-quarter loss and a $1.2 billion reduction in shareholder equity, partly from unwinding the “Raptor” entities; the SEC inquiry and Arthur Andersen’s document shredding followed within days, and on November 8 Enron restated four years of earnings. On December 2, after a rescue merger with Dynegy collapsed, Enron filed for bankruptcy <span class="citation" data-cites="healy2003fall powers2002report">(<a href="#ref-healy2003fall" role="doc-biblioref">Healy and Palepu 2003</a>; <a href="#ref-powers2002report" role="doc-biblioref">Powers, Troubh, and Winokur 2002</a>)</span>. In every chart below, these three dates appear as teal dotted lines. Our notebooks label October 16 the “earnings restatement”; we call it the loss disclosure here, because the formal restatement came on November 8.</p>
+<div class="tl" id="tl">
+  <div class="tl-track">
+    <div class="tl-line"></div>
+    <div class="tl-months"></div>
+    <div class="tl-dots"></div>
+  </div>
+  <div class="tl-card"><div class="tl-date"></div><div class="tl-title"></div><div class="tl-x"></div><div class="tl-e"><span>In the email</span><p></p></div></div>
+  <div class="tl-hint">Click an event. Teal events are the three we test throughout.</div>
+</div>
+<script>
+(() => {
+  const EV = [{"d": "2001-08-14", "date": "Aug 14", "t": "Skilling resigns", "key": true, "x": "CEO Jeffrey Skilling quits after six months in the job, citing personal reasons.", "e": "Barely visible in email: only small shifts in after-hours share and reply time (both p \u2248 0.04).", "p": 13.51}, {"d": "2001-10-16", "date": "Oct 16", "t": "$618M loss disclosed", "key": true, "x": "Enron reports a $618 million third-quarter loss and a $1.2 billion cut to shareholder equity, partly from unwinding the Raptor entities.", "e": "The turning point. Emails per day rose from 368 to 631; the reply rate from 10% to 17%; the median reply time halved.", "p": 56.08}, {"d": "2001-10-23", "date": "Oct 22\u201323", "t": "SEC inquiry; Andersen shreds", "key": false, "x": "Enron discloses that the SEC has opened an inquiry into its partnerships, and Arthur Andersen, Enron's auditor, starts destroying Enron documents.", "e": "Q3's search for \u201cshred or delete documents\u201d finds Enron's own document-preservation notices from these weeks.", "p": 60.81}, {"d": "2001-11-08", "date": "Nov 8", "t": "Restatement", "key": false, "x": "Enron restates four years of earnings, removing about $586 million of profit.", "e": "Email stays near its October peak.", "p": 71.62}, {"d": "2001-11-28", "date": "Nov 28", "t": "Dynegy deal collapses", "key": false, "x": "Dynegy walks away from its rescue merger; Enron's credit rating falls to junk.", "e": "Four days before the filing.", "p": 85.14}, {"d": "2001-12-02", "date": "Dec 2", "t": "Bankruptcy", "key": true, "x": "Enron files for Chapter 11, then the largest bankruptcy in US history.", "e": "Work moved into the weekend: the weekend share of email doubled, from 2.8% to 5.9%. Email volume then fell away.", "p": 87.84}], MO = [{"l": "Aug", "p": 4.73}, {"l": "Sep", "p": 25.68}, {"l": "Oct", "p": 45.95}, {"l": "Nov", "p": 66.89}, {"l": "Dec", "p": 87.16}];
+  const root = document.getElementById('tl'), dots = root.querySelector('.tl-dots'), mo = root.querySelector('.tl-months');
+  MO.forEach(m => { const s = document.createElement('span'); s.style.left = m.p + '%'; s.textContent = m.l; mo.appendChild(s); });
+  const show = i => {
+    const e = EV[i];
+    root.querySelector('.tl-date').textContent = e.date + ', 2001';
+    root.querySelector('.tl-title').textContent = e.t;
+    root.querySelector('.tl-x').textContent = e.x;
+    root.querySelector('.tl-e p').textContent = e.e;
+    root.querySelector('.tl-card').classList.toggle('key', e.key);
+    dots.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === i));
+  };
+  EV.forEach((e, i) => {
+    const b = document.createElement('button');
+    b.className = 'tl-dot' + (e.key ? ' key' : ' low');
+    b.style.left = e.p + '%';
+    b.innerHTML = '<i></i><span><b>' + e.date + '</b>' + e.t + '</span>';
+    b.onclick = () => show(i); b.onmouseenter = () => show(i);
+    dots.appendChild(b);
+  });
+  show(1);
+})();
+</script>
+<p>One rule holds throughout: <strong>we describe behavior, not guilt.</strong> Email shows how people communicated, not why, and nothing here measures intent.</p>
+</section>
+<section id="data" class="level2" data-number="2">
+<h2 data-number="2" class="anchored" data-anchor-id="data"><span class="header-section-number">2</span> Data</h2>
+<p><span class="kicker neutral">The corpus</span></p>
+<p>The corpus is the May 2015 release distributed by Carnegie Mellon University <span class="citation" data-cites="cohen2015enron">(<a href="#ref-cohen2015enron" role="doc-biblioref">Cohen 2015</a>)</span>: 517,401 raw email files from the mailboxes of 150 Enron employees, most of them senior, whose accounts were collected during the federal investigation <span class="citation" data-cites="klimt2004enron shetty2004enron">(<a href="#ref-klimt2004enron" role="doc-biblioref">Klimt and Yang 2004</a>; <a href="#ref-shetty2004enron" role="doc-biblioref">Shetty and Adibi 2004</a>)</span>. Each file is a plain-text message with a header block (sender, recipients, date, subject) and a body. Alongside it we use a list of the 28 <strong>Persons of Interest (POIs)</strong>, people charged in connection with the collapse, with each person’s known email addresses and the outcome of their case.</p>
+<p>The data is messy in ways that matter. Just over half of the raw files (262,231, or 51%) were duplicate copies of the same message: one email sits in the sender’s <em>sent</em> folder and in every recipient’s inbox. Some timestamps are impossible (the raw range runs from 1979 to 2044), and emails written before Enron moved to Outlook in mid-2001 were stored with a shifted clock. <a href="#tbl-quality" class="quarto-xref">Table&nbsp;1</a> summarizes the cleaned table.</p>
+<div class="funnel">
+  <div class="fr"><div class="fb" style="--w:100%"><b>517,401</b></div><div class="fl"><b>raw email files</b><span>streamed into the S3 data lake</span></div></div>
+  <div class="fs">↓ 262,231 duplicate copies removed (51%)</div>
+  <div class="fr"><div class="fb" style="--w:49.3%"><b>255,170</b></div><div class="fl"><b>unique emails</b><span>the clean <code>messages</code> table</span></div></div>
+  <div class="fs">↓ 28,666 quoted-only or near-empty emails set aside</div>
+  <div class="fr"><div class="fb teal" style="--w:43.8%"><b>226,504</b></div><div class="fl"><b>emails embedded</b><span>for semantic search</span></div></div>
+</div>
+<script>
+(() => {
+  const f = document.querySelector('.funnel');
+  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { f.classList.add('go'); o.disconnect(); } }), {threshold: .4}).observe(f);
+})();
+</script>
+<div id="tbl-quality" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-quality-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: The cleaned <code>messages</code> table. Source: <code>enron_eda.ipynb</code>.
+</figcaption>
+<div aria-describedby="tbl-quality-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Raw email files</td>
+<td>517,401</td>
+</tr>
+<tr class="even">
+<td>Unique emails after deduplication</td>
+<td>255,170</td>
+</tr>
+<tr class="odd">
+<td>Mailboxes (employees)</td>
+<td>150</td>
+</tr>
+<tr class="even">
+<td>Distinct senders</td>
+<td>20,307 (6,480 at @enron.com)</td>
+</tr>
+<tr class="odd">
+<td>Emails from an @enron.com address</td>
+<td>77.8%</td>
+</tr>
+<tr class="even">
+<td>Median email length / recipients</td>
+<td>114 words / 1 recipient</td>
+</tr>
+<tr class="odd">
+<td>Emails with impossible dates (dropped from time series)</td>
+<td>483</td>
+</tr>
+<tr class="even">
+<td>Emails sent from a POI’s listed address</td>
+<td>2,081 (0.82%)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Why this is a big-data problem.</strong> The raw corpus is half a million small files, a shape that single-machine tools handle poorly, and the derived data grows quickly. Turning every email into sender–recipient connections yields 973,183 person-to-person links; the monthly network has 399,942 weighted edges; and the embeddings are 226,504 × 384 floating-point numbers that have to be computed by a neural network over the full text. Our first single-machine embedding run ran out of memory on an 8 GB instance; splitting the work into 64 Spark partitions is what made it finish. The data also has the two components this project calls for: <strong>numeric</strong> structure (timestamps, counts, network positions, reply delays) and <strong>text</strong> (subjects and bodies).</p>
+</section>
+<section id="architecture-from-raw-files-to-three-spark-jobs" class="level2 page-columns page-full" data-number="3">
+<h2 data-number="3" class="anchored" data-anchor-id="architecture-from-raw-files-to-three-spark-jobs"><span class="header-section-number">3</span> Architecture: from raw files to three Spark jobs</h2>
+<p><span class="kicker neutral">The lens</span></p>
+<p>Everything runs on AWS (<a href="#fig-pipeline" class="quarto-xref">Figure&nbsp;1</a>). <code>ingest_enron.py</code> streams the CMU tarball straight into an S3 <strong>data lake</strong> (<code>s3://dsan6000-enron-lake-n2h</code>) as raw Parquet, without unpacking it to local disk. <code>enron_eda.ipynb</code> then parses each 25,000-email chunk, drops duplicates using an MD5 hash of sender, date, subject and body, and writes the clean <code>messages</code> table to an S3 <strong>data mart</strong> (<code>s3://dsan6000-enron-mart-n2h</code>). Every later table is built from that one source, so the three questions share one definition of an email.</p>
+<div id="fig-pipeline" class="column-body-outset-right quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pipeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="fig-body">
+<div class="pipe-wrap"><svg viewbox="0 0 980 300" class="pipe" role="img" aria-label="Pipeline from the CMU corpus to an S3 data lake, a clean table, three Spark jobs and the three questions"><defs><marker id="pa" markerunits="userSpaceOnUse" markerwidth="10" markerheight="10" refx="9" refy="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7383B6"></path></marker></defs><g class="pn"><title>The May 2015 CMU release: 150 mailboxes as one tarball</title><rect x="0" y="114" width="140" height="72" rx="10" fill="#F0F2F8"></rect><text x="70.0" y="147.0" text-anchor="middle" fill="#1F2A4A" font-weight="700" font-size="17">CMU corpus</text><text x="70.0" y="165.0" text-anchor="middle" fill="#1F2A4A" font-size="13.5" opacity=".9">517,401 files</text></g><g class="pn"><title>ingest_enron.py streams the tarball into s3://dsan6000-enron-lake-n2h as 21 Parquet files</title><rect x="172" y="114" width="140" height="72" rx="10" fill="#7383B6"></rect><text x="242.0" y="147.0" text-anchor="middle" fill="white" font-weight="700" font-size="17">S3 data lake</text><text x="242.0" y="165.0" text-anchor="middle" fill="white" font-size="13.5" opacity=".9">raw Parquet</text></g><g class="pn"><title>enron_eda.ipynb parses, dedupes on an MD5 of sender, date, subject and body, and writes messages/ to the S3 data mart</title><rect x="344" y="114" width="176" height="72" rx="10" fill="#5BC4B4"></rect><text x="432.0" y="147.0" text-anchor="middle" fill="white" font-weight="700" font-size="17">Clean table</text><text x="432.0" y="165.0" text-anchor="middle" fill="white" font-size="13.5" opacity=".9">255,170 unique emails</text></g><line x1="140" y1="150" x2="170" y2="150" stroke="#7383B6" stroke-width="2" marker-end="url(#pa)"></line><line x1="312" y1="150" x2="342" y2="150" stroke="#7383B6" stroke-width="2" marker-end="url(#pa)"></line><path d="M522,150 C565,150 560,42 600,42" fill="none" stroke="#7383B6" stroke-width="2" marker-end="url(#pa)"></path><g class="pn"><title>enron_network_monthly.ipynb: 399,942 monthly edges, PageRank, Louvain, workload</title><rect x="602" y="4" width="240" height="76" rx="10" fill="#DCDDEB"></rect><text x="722.0" y="39.0" text-anchor="middle" fill="#1F2A4A" font-weight="700" font-size="17">Spark: network</text><text x="722.0" y="57.0" text-anchor="middle" fill="#1F2A4A" font-size="13.5" opacity=".9">monthly edges &amp; workload</text></g><line x1="842" y1="42" x2="866" y2="42" stroke="#7383B6" stroke-width="2" marker-end="url(#pa)"></line><g class="pn"><rect x="868" y="14" width="112" height="56" rx="10" fill="#1F2A4A"></rect><text x="924" y="48" text-anchor="middle" fill="white" font-weight="700" font-size="16">Q1 · When</text></g><path d="M522,150 C565,150 560,150 600,150" fill="none" stroke="#7383B6" stroke-width="2" marker-end="url(#pa)"></path><g class="pn"><title>enron_poi.ipynb: 199,698 email–recipient reply pairs and 1,103 people with 21 features</title><rect x="602" y="112" width="240" height="76" rx="10" fill="#DCDDEB"></rect><text x="722.0" y="147.0" text-anchor="middle" fill="#1F2A4A" font-weight="700" font-size="17">Spark: people</text><text x="722.0" y="165.0" text-anchor="middle" fill="#1F2A4A" font-size="13.5" opacity=".9">replies &amp; per-person features</text></g><line x1="842" y1="150" x2="866" y2="150" stroke="#7383B6" stroke-width="2" marker-end="url(#pa)"></line><g class="pn"><rect x="868" y="122" width="112" height="56" rx="10" fill="#1F2A4A"></rect><text x="924" y="156" text-anchor="middle" fill="white" font-weight="700" font-size="16">Q2 · Who</text></g><path d="M522,150 C565,150 560,258 600,258" fill="none" stroke="#7383B6" stroke-width="2" marker-end="url(#pa)"></path><g class="pn"><title>embed_emails.py: 64 partitions, all-MiniLM-L6-v2, 384 numbers per email; FAISS index saved to S3</title><rect x="602" y="220" width="240" height="76" rx="10" fill="#DCDDEB"></rect><text x="722.0" y="255.0" text-anchor="middle" fill="#1F2A4A" font-weight="700" font-size="17">Spark: embed</text><text x="722.0" y="273.0" text-anchor="middle" fill="#1F2A4A" font-size="13.5" opacity=".9">226,504 vectors → FAISS</text></g><line x1="842" y1="258" x2="866" y2="258" stroke="#7383B6" stroke-width="2" marker-end="url(#pa)"></line><g class="pn"><rect x="868" y="230" width="112" height="56" rx="10" fill="#1F2A4A"></rect><text x="924" y="264" text-anchor="middle" fill="white" font-weight="700" font-size="16">Q3 · What</text></g></svg><div class="pipe-hint">Hover a box for the script and table behind it.</div></div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pipeline-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: The pipeline. Raw files land in the S3 data lake as 21 Parquet files of 25,000 emails; parsing and deduplication produce one clean <code>messages</code> table in the data mart; three Spark jobs derive the tables each question needs.
+</figcaption>
+</figure>
+</div>
+<div id="tbl-mart" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mart-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Tables in the S3 data mart.
+</figcaption>
+<div aria-describedby="tbl-mart-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>S3 table</th>
+<th>Built by</th>
+<th>Rows</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>messages/</code></td>
+<td><code>enron_eda.ipynb</code></td>
+<td>255,170</td>
+<td>unique, parsed emails</td>
+</tr>
+<tr class="even">
+<td><code>edges/</code></td>
+<td><code>enron_network_monthly.ipynb</code></td>
+<td>399,942</td>
+<td>monthly sender–recipient edges, weighted by volume and reply speed</td>
+</tr>
+<tr class="odd">
+<td><code>replies/</code></td>
+<td><code>enron_poi.ipynb</code></td>
+<td>199,698</td>
+<td>email–recipient pairs: answered within 7 days, and how fast</td>
+</tr>
+<tr class="even">
+<td><code>people/</code></td>
+<td><code>enron_poi.ipynb</code></td>
+<td>1,103</td>
+<td>per-person network, response, timing and language features</td>
+</tr>
+<tr class="odd">
+<td><code>embeddings/</code></td>
+<td><code>embed_emails.py</code></td>
+<td>226,504</td>
+<td>one 384-dimensional vector per email</td>
+</tr>
+<tr class="even">
+<td><code>faiss/</code></td>
+<td><code>semantic_search.ipynb</code></td>
+<td>226,504</td>
+<td>FAISS index and matching email table</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<section id="spark-cluster-usage" class="level3" data-number="3.1">
+<h3 data-number="3.1" class="anchored" data-anchor-id="spark-cluster-usage"><span class="header-section-number">3.1</span> Spark cluster usage</h3>
+<p>We ran Apache Spark <span class="citation" data-cites="zaharia2016spark">(<a href="#ref-zaharia2016spark" role="doc-biblioref">Zaharia et al. 2016</a>)</span> on a standalone cluster of three <code>t3.large</code> EC2 instances (2 vCPUs, 8 GB RAM each): one master and two workers, reading Parquet directly from S3 through the <code>s3a</code> connector with the instances’ IAM role. The cluster job for Q1 read all 255,170 messages from S3, exploded each email into one connection per distinct direct recipient, grouped connections by month, and ranked sender–recipient pairs by volume. Only the small monthly summary was collected to the driver for plotting.</p>
+<p>Getting the cluster to run taught us three things. First, a worker could join the cluster but not start executors because its disk was full of cached dependencies from earlier runs; clearing them freed 2 GB. Second, the Parquet files store nanosecond timestamps, which Spark reads only after enabling nanosecond timestamp support. Third, the embedding job needed many small partitions (64) rather than a few large ones, or it ran out of memory.</p>
+<p>We are open about one limit. During the cluster run, only one of the two workers registered with the master, so that job ran on two instances. The later, heavier jobs (the monthly network, the Q2 people tables, and the embeddings) ran Spark in local mode on a single <code>t3.large</code> with 8 GB of swap: the full monthly network takes about 3 minutes, the Q2 pipeline about 8 minutes, and the embedding run 45–90 minutes. All of them are written as ordinary Spark jobs over S3 data and would run unchanged on the full cluster.</p>
+</section>
+</section>
+<section id="sec-when" class="level2 page-columns page-full" data-number="4">
+<h2 data-number="4" class="anchored" data-anchor-id="sec-when"><span class="header-section-number">4</span> When: how the company’s communication changed</h2>
+<p><span class="kicker">Zoom level 1 · the company</span></p>
+<p>From far away, Enron’s email is one network: people are nodes, and each email from one person to another is a tie. Spark builds that network month by month from the <code>messages</code> and <code>replies</code> tables (<code>enron_network.ipynb</code>, <code>enron_network_monthly.ipynb</code>). Each monthly edge is weighted by volume and reply speed, <span class="math inline">\(w = n_{\text{emails}} \times (1 + e^{-\tilde{h}/24})\)</span>, where <span class="math inline">\(\tilde{h}\)</span> is the median reply time in hours. For each month with 500 or more internal emails we compute PageRank <span class="citation" data-cites="page1999pagerank">(<a href="#ref-page1999pagerank" role="doc-biblioref">Page et al. 1999</a>)</span>, sampled betweenness, Louvain communities and modularity <span class="citation" data-cites="blondel2008louvain">(<a href="#ref-blondel2008louvain" role="doc-biblioref">Blondel et al. 2008</a>)</span>, and reciprocity (the share of ties that run both ways). We then compare the 30 days before and after each event with chi-square tests (for shares) and Mann-Whitney tests (for reply times).</p>
+<section id="email-peaked-when-the-losses-went-public" class="level3 page-columns page-full" data-number="4.1">
+<h3 data-number="4.1" class="anchored" data-anchor-id="email-peaked-when-the-losses-went-public"><span class="header-section-number">4.1</span> Email peaked when the losses went public</h3>
+<p>Volume tells the first part of the story (<a href="#fig-volume" class="quarto-xref">Figure&nbsp;2</a>). Email from staff ran at 6,000–12,000 messages a month through mid-2001, then jumped to 19,377 in October, the month of the loss disclosure, and stayed high in November. After the bankruptcy it fell away as people left and the archive thinned.</p>
+<div id="fig-volume" class="column-body-outset-right quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-volume-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="fig-body">
+<div class="plotly-figure">
+<div style="height:440px; width:100%;">                            <div id="plot-q1_volume" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("plot-q1_volume")) {                    Plotly.newPlot(                        "plot-q1_volume",                        [{"customdata":[["2001-02",821],["2001-03",968],["2001-04",1153],["2001-05",1465],["2001-06",1096],["2001-07",838],["2001-08",979],["2001-09",1142],["2001-10",2067],["2001-11",1797],["2001-12",884],["2002-01",877],["2002-02",571],["2002-03",285]],"hovertemplate":"\u003cb\u003e%{customdata[0]}\u003c\u002fb\u003e\u003cbr\u003e%{y:,} emails sent\u003cbr\u003e%{customdata[1]:,} active senders\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":["#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#5BC4B4","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492"],"cornerradius":4,"line":{"width":0}},"width":2073600000,"x":["2001-02-15T00:00:00.000000","2001-03-15T00:00:00.000000","2001-04-15T00:00:00.000000","2001-05-15T00:00:00.000000","2001-06-15T00:00:00.000000","2001-07-15T00:00:00.000000","2001-08-15T00:00:00.000000","2001-09-15T00:00:00.000000","2001-10-15T00:00:00.000000","2001-11-15T00:00:00.000000","2001-12-15T00:00:00.000000","2002-01-15T00:00:00.000000","2002-02-15T00:00:00.000000","2002-03-15T00:00:00.000000"],"y":{"dtype":"i2","bdata":"EhwiItIrvC0rGw8WSRhgGrFLZzloFnMngxB9Bw=="},"type":"bar"}],                        {"template":{"data":{"scatter":[{"type":"scatter"}]}},"annotations":[{"font":{"color":"white","size":12,"family":"Inter, 'Helvetica Neue', Arial, sans-serif"},"showarrow":false,"text":"\u003cb\u003e19,377\u003c\u002fb\u003e","x":"2001-10-15T00:00:00","y":19377,"yanchor":"top","yshift":-6},{"font":{"color":"#1E8A7A","size":11,"family":"Inter, 'Helvetica Neue', Arial, sans-serif"},"showarrow":false,"text":"Skilling resigns","x":"2001-08-14","xanchor":"left","xshift":3,"y":1.0,"yanchor":"bottom","yref":"y domain","yshift":4},{"font":{"color":"#1E8A7A","size":11,"family":"Inter, 'Helvetica Neue', Arial, sans-serif"},"showarrow":false,"text":"$618M loss disclosed","x":"2001-10-16","xanchor":"left","xshift":3,"y":1.0,"yanchor":"bottom","yref":"y domain","yshift":20},{"font":{"color":"#1E8A7A","size":11,"family":"Inter, 'Helvetica Neue', Arial, sans-serif"},"showarrow":false,"text":"Bankruptcy","x":"2001-12-02","xanchor":"left","xshift":3,"y":1.0,"yanchor":"bottom","yref":"y domain","yshift":4}],"shapes":[{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":997747200000.0,"x1":997747200000.0,"xref":"x","y0":0,"y1":1,"yref":"y domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":1003190400000.0,"x1":1003190400000.0,"xref":"x","y0":0,"y1":1,"yref":"y domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":1007251200000.0,"x1":1007251200000.0,"xref":"x","y0":0,"y1":1,"yref":"y domain"}],"font":{"family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":13,"color":"#1F2A4A"},"margin":{"l":60,"r":30,"t":60,"b":50},"hoverlabel":{"font":{"family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":12,"color":"#1F2A4A"},"bgcolor":"white","bordercolor":"#d0d0d0"},"legend":{"font":{"size":12},"orientation":"h","yanchor":"bottom","y":1.02,"xanchor":"left","x":0},"height":440,"paper_bgcolor":"white","plot_bgcolor":"white","showlegend":false,"xaxis":{"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"showgrid":false,"linecolor":"#c8c8c8","ticks":"outside","tickcolor":"#c8c8c8","dtick":"M2","tickformat":"%b\u003cbr\u003e%Y"},"yaxis":{"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12},"text":"Emails sent by staff per month"},"gridcolor":"#E6E8F0","zeroline":false,"linecolor":"rgba(0,0,0,0)","tickformat":","}},                        {"displayModeBar": false, "responsive": true}                    )                };            </script>        </div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-volume-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Emails sent by internal staff each month, February 2001 to March 2002. Hover for active senders. Teal dotted lines mark Skilling’s resignation, the $618M loss disclosure, and the bankruptcy filing; October, the peak, is highlighted.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="activity-spread-out-while-importance-concentrated" class="level3 page-columns page-full" data-number="4.2">
+<h3 data-number="4.2" class="anchored" data-anchor-id="activity-spread-out-while-importance-concentrated"><span class="header-section-number">4.2</span> Activity spread out while importance concentrated</h3>
+<p>The crisis changed the <em>shape</em> of the network as well as its size (<a href="#fig-network" class="quarto-xref">Figure&nbsp;3</a>). In October 2001 more people were active than in any other month (7,069), and the ten busiest sender–recipient pairs carried only 0.82% of internal email connections, down from 2.85% in July: activity spread across far more pairs. At the same time, the network became more <strong>two-way</strong> (reciprocity rose from about 11% of ties to 20%) and more <strong>centralized</strong>: the top 1% of people held 17–19% of all PageRank in October and November, up from 11%, with Kenneth Lay, Greg Whalley and John Lavorato among the most central. More people were writing, but more of what they wrote flowed through a few hubs, and more of it got an answer.</p>
+<div id="fig-network" class="column-body-outset-right quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-network-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="fig-body">
+<div class="plotly-figure">
+<div style="height:640px; width:100%;">                            <div id="plot-q1_network" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("plot-q1_network")) {                    Plotly.newPlot(                        "plot-q1_network",                        [{"fill":"tozeroy","fillcolor":"rgba(63,84,146,0.08)","hovertemplate":"\u003cb\u003e%{x|%b %Y}\u003c\u002fb\u003e\u003cbr\u003eActive people: %{y:,.0f}\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#3F5492","shape":"spline","smoothing":0.6,"width":3},"marker":{"color":["#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#5BC4B4","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492"],"line":{"color":"white","width":1.5},"size":8},"mode":"lines+markers","x":["2001-03-01T00:00:00.000000","2001-04-01T00:00:00.000000","2001-05-01T00:00:00.000000","2001-06-01T00:00:00.000000","2001-07-01T00:00:00.000000","2001-08-01T00:00:00.000000","2001-09-01T00:00:00.000000","2001-10-01T00:00:00.000000","2001-11-01T00:00:00.000000","2001-12-01T00:00:00.000000","2002-01-01T00:00:00.000000","2002-02-01T00:00:00.000000","2002-03-01T00:00:00.000000"],"y":{"dtype":"i2","bdata":"Tw+UEhsYhhYVEFsSEhedGzQZsQx5C7wH0QU="},"type":"scatter","xaxis":"x","yaxis":"y"},{"fillcolor":"rgba(63,84,146,0.08)","hovertemplate":"\u003cb\u003e%{x|%b %Y}\u003c\u002fb\u003e\u003cbr\u003eTwo-way ties (reciprocity): %{y:.0%}\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#3F5492","shape":"spline","smoothing":0.6,"width":3},"marker":{"color":["#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#5BC4B4","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492"],"line":{"color":"white","width":1.5},"size":8},"mode":"lines+markers","x":["2001-03-01T00:00:00.000000","2001-04-01T00:00:00.000000","2001-05-01T00:00:00.000000","2001-06-01T00:00:00.000000","2001-07-01T00:00:00.000000","2001-08-01T00:00:00.000000","2001-09-01T00:00:00.000000","2001-10-01T00:00:00.000000","2001-11-01T00:00:00.000000","2001-12-01T00:00:00.000000","2002-01-01T00:00:00.000000","2002-02-01T00:00:00.000000","2002-03-01T00:00:00.000000"],"y":{"dtype":"f8","bdata":"g8DKoUW2wz8v3SQGgZXDP6jGSzeJQcA\u002f4XoUrkfhuj\u002fRItv5fmq8PyGwcmiR7bw\u002f\u002fKnx0k1iwD9GtvP91HjJP\u002f7UeOkmMcg\u002f+n5qvHSTyD99PzVeuknMPw4tsp3vp8Y\u002f8tJNYhBYyT8="},"type":"scatter","xaxis":"x2","yaxis":"y2"},{"fillcolor":"rgba(63,84,146,0.08)","hovertemplate":"\u003cb\u003e%{x|%b %Y}\u003c\u002fb\u003e\u003cbr\u003eTop 1% share of PageRank: %{y:.0%}\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#3F5492","shape":"spline","smoothing":0.6,"width":3},"marker":{"color":["#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#5BC4B4","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492"],"line":{"color":"white","width":1.5},"size":8},"mode":"lines+markers","x":["2001-03-01T00:00:00.000000","2001-04-01T00:00:00.000000","2001-05-01T00:00:00.000000","2001-06-01T00:00:00.000000","2001-07-01T00:00:00.000000","2001-08-01T00:00:00.000000","2001-09-01T00:00:00.000000","2001-10-01T00:00:00.000000","2001-11-01T00:00:00.000000","2001-12-01T00:00:00.000000","2002-01-01T00:00:00.000000","2002-02-01T00:00:00.000000","2002-03-01T00:00:00.000000"],"y":{"dtype":"f8","bdata":"PzVeukkMwj\u002f8qfHSTWLAP6jGSzeJQcA\u002faJHtfD81vj8xCKwcWmS7Pylcj8L1KLw\u002f2c73U+Oluz8Sg8DKoUXGP1YOLbKd78c\u002fqMZLN4lBwD\u002fjpZvEILDCP7ByaJHtfL8\u002f2\u002fl+arx0wz8="},"type":"scatter","xaxis":"x3","yaxis":"y3"}],                        {"template":{"data":{"scatter":[{"type":"scatter"}]}},"xaxis":{"anchor":"y","domain":[0.0,1.0],"matches":"x3","showticklabels":false,"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"showgrid":false,"linecolor":"#c8c8c8","ticks":"outside","tickcolor":"#c8c8c8"},"yaxis":{"anchor":"x","domain":[0.7266666666666668,1.0],"tickformat":",.0f","tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"gridcolor":"#E6E8F0","zeroline":false,"linecolor":"rgba(0,0,0,0)"},"xaxis2":{"anchor":"y2","domain":[0.0,1.0],"matches":"x3","showticklabels":false,"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"showgrid":false,"linecolor":"#c8c8c8","ticks":"outside","tickcolor":"#c8c8c8"},"yaxis2":{"anchor":"x2","domain":[0.3633333333333334,0.6366666666666667],"tickformat":".0%","tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"gridcolor":"#E6E8F0","zeroline":false,"linecolor":"rgba(0,0,0,0)"},"xaxis3":{"anchor":"y3","domain":[0.0,1.0],"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"showgrid":false,"linecolor":"#c8c8c8","ticks":"outside","tickcolor":"#c8c8c8","dtick":"M2","tickformat":"%b\u003cbr\u003e%Y"},"yaxis3":{"anchor":"x3","domain":[0.0,0.2733333333333334],"tickformat":".0%","tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"gridcolor":"#E6E8F0","zeroline":false,"linecolor":"rgba(0,0,0,0)"},"annotations":[{"font":{"size":13,"family":"Inter, 'Helvetica Neue', Arial, sans-serif","color":"#1F2A4A"},"showarrow":false,"text":"Active people","x":0,"xanchor":"left","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":13,"family":"Inter, 'Helvetica Neue', Arial, sans-serif","color":"#1F2A4A"},"showarrow":false,"text":"Two-way ties (reciprocity)","x":0,"xanchor":"left","xref":"paper","y":0.6366666666666667,"yanchor":"bottom","yref":"paper"},{"font":{"size":13,"family":"Inter, 'Helvetica Neue', Arial, sans-serif","color":"#1F2A4A"},"showarrow":false,"text":"Top 1% share of PageRank","x":0,"xanchor":"left","xref":"paper","y":0.2733333333333334,"yanchor":"bottom","yref":"paper"},{"font":{"color":"#1E8A7A","size":11,"family":"Inter, 'Helvetica Neue', Arial, sans-serif"},"showarrow":false,"text":"Skilling resigns","x":"2001-08-14","xanchor":"left","xshift":3,"y":1.0,"yanchor":"bottom","yref":"y domain","yshift":4},{"font":{"color":"#1E8A7A","size":11,"family":"Inter, 'Helvetica Neue', Arial, sans-serif"},"showarrow":false,"text":"$618M loss disclosed","x":"2001-10-16","xanchor":"left","xshift":3,"y":1.0,"yanchor":"bottom","yref":"y domain","yshift":20},{"font":{"color":"#1E8A7A","size":11,"family":"Inter, 'Helvetica Neue', Arial, sans-serif"},"showarrow":false,"text":"Bankruptcy","x":"2001-12-02","xanchor":"left","xshift":3,"y":1.0,"yanchor":"bottom","yref":"y domain","yshift":4}],"shapes":[{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":997747200000.0,"x1":997747200000.0,"xref":"x","y0":0,"y1":1,"yref":"y domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":1003190400000.0,"x1":1003190400000.0,"xref":"x","y0":0,"y1":1,"yref":"y domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":1007251200000.0,"x1":1007251200000.0,"xref":"x","y0":0,"y1":1,"yref":"y domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":997747200000.0,"x1":997747200000.0,"xref":"x2","y0":0,"y1":1,"yref":"y2 domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":1003190400000.0,"x1":1003190400000.0,"xref":"x2","y0":0,"y1":1,"yref":"y2 domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":1007251200000.0,"x1":1007251200000.0,"xref":"x2","y0":0,"y1":1,"yref":"y2 domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":997747200000.0,"x1":997747200000.0,"xref":"x3","y0":0,"y1":1,"yref":"y3 domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":1003190400000.0,"x1":1003190400000.0,"xref":"x3","y0":0,"y1":1,"yref":"y3 domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":1007251200000.0,"x1":1007251200000.0,"xref":"x3","y0":0,"y1":1,"yref":"y3 domain"}],"font":{"family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":13,"color":"#1F2A4A"},"margin":{"l":60,"r":30,"t":70,"b":50},"hoverlabel":{"font":{"family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":12,"color":"#1F2A4A"},"bgcolor":"white","bordercolor":"#d0d0d0"},"legend":{"font":{"size":12},"orientation":"h","yanchor":"bottom","y":1.02,"xanchor":"left","x":0},"height":640,"paper_bgcolor":"white","plot_bgcolor":"white","showlegend":false},                        {"displayModeBar": false, "responsive": true}                    )                };            </script>        </div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-network-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: The monthly internal network, March 2001 to March 2002. Top: people active in the network. Middle: the share of ties that run both ways. Bottom: the share of all PageRank held by the top 1% of people.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="people-answered-more-and-faster" class="level3 page-columns page-full" data-number="4.3">
+<h3 data-number="4.3" class="anchored" data-anchor-id="people-answered-more-and-faster"><span class="header-section-number">4.3</span> People answered more, and faster</h3>
+<p>Workload is where the events show most clearly (<a href="#fig-workload" class="quarto-xref">Figure&nbsp;4</a>). The reply rate, the share of direct emails (sent to five or fewer people) answered within seven days, jumped from about 6% in August and September to 17% in October. The median time to reply had been falling all year, from over two hours in early 2001 to about 37 minutes in November, and stayed near half an hour into 2002.</p>
+<div id="fig-workload" class="column-body-outset-right quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-workload-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="fig-body">
+<div class="plotly-figure">
+<div style="height:560px; width:100%;">                            <div id="plot-q1_workload" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("plot-q1_workload")) {                    Plotly.newPlot(                        "plot-q1_workload",                        [{"fill":"tozeroy","fillcolor":"rgba(63,84,146,0.08)","hovertemplate":"\u003cb\u003e%{x|%b %Y}\u003c\u002fb\u003e\u003cbr\u003e%{y:.0%}\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#3F5492","shape":"spline","smoothing":0.6,"width":3},"marker":{"color":["#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#5BC4B4","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492"],"line":{"color":"white","width":1.5},"size":8},"mode":"lines+markers","x":["2001-02-01T00:00:00.000000","2001-03-01T00:00:00.000000","2001-04-01T00:00:00.000000","2001-05-01T00:00:00.000000","2001-06-01T00:00:00.000000","2001-07-01T00:00:00.000000","2001-08-01T00:00:00.000000","2001-09-01T00:00:00.000000","2001-10-01T00:00:00.000000","2001-11-01T00:00:00.000000","2001-12-01T00:00:00.000000","2002-01-01T00:00:00.000000","2002-02-01T00:00:00.000000","2002-03-01T00:00:00.000000"],"y":{"dtype":"f8","bdata":"AiuHFtnOtz9YObTIdr6\u002fP+F6FK5H4bo\u002fEFg5tMh2vj\u002fpJjEIrBy6P8l2vp8aL60\u002fKVyPwvUorD\u002f8qfHSTWKwPxfZzvdT48U\u002fN4lBYOXQwj8QWDm0yHa+P57vp8ZLN8k\u002fLbKd76fGyz\u002fXo3A9CtfDPw=="},"type":"scatter","xaxis":"x","yaxis":"y"},{"fill":"tozeroy","fillcolor":"rgba(63,84,146,0.08)","hovertemplate":"\u003cb\u003e%{x|%b %Y}\u003c\u002fb\u003e\u003cbr\u003e%{y:.1f}\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#3F5492","shape":"spline","smoothing":0.6,"width":3},"marker":{"color":["#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#5BC4B4","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492"],"line":{"color":"white","width":1.5},"size":8},"mode":"lines+markers","x":["2001-02-01T00:00:00.000000","2001-03-01T00:00:00.000000","2001-04-01T00:00:00.000000","2001-05-01T00:00:00.000000","2001-06-01T00:00:00.000000","2001-07-01T00:00:00.000000","2001-08-01T00:00:00.000000","2001-09-01T00:00:00.000000","2001-10-01T00:00:00.000000","2001-11-01T00:00:00.000000","2001-12-01T00:00:00.000000","2002-01-01T00:00:00.000000","2002-02-01T00:00:00.000000","2002-03-01T00:00:00.000000"],"y":{"dtype":"f8","bdata":"8KfGSzeJAkAj2\u002fl+arwBQESLbOf7qQBARrbz\u002fdR48z8AAAAAAADwP8l2vp8aLwBAL90kBoGV+T+WQ4ts5\u002fvxP6JFtvP91Ow\u002fg8DKoUW24z\u002fn+6nx0k3qP4GVQ4ts5+s\u002fRrbz\u002fdR44T8X2c73U+PhPw=="},"type":"scatter","xaxis":"x2","yaxis":"y2"},{"fill":"tozeroy","fillcolor":"rgba(63,84,146,0.08)","hovertemplate":"\u003cb\u003e%{x|%b %Y}\u003c\u002fb\u003e\u003cbr\u003e%{y:.0%}\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#3F5492","shape":"spline","smoothing":0.6,"width":3},"marker":{"color":["#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#5BC4B4","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492"],"line":{"color":"white","width":1.5},"size":8},"mode":"lines+markers","x":["2001-04-01T00:00:00.000000","2001-05-01T00:00:00.000000","2001-06-01T00:00:00.000000","2001-07-01T00:00:00.000000","2001-08-01T00:00:00.000000","2001-09-01T00:00:00.000000","2001-10-01T00:00:00.000000","2001-11-01T00:00:00.000000","2001-12-01T00:00:00.000000","2002-01-01T00:00:00.000000","2002-02-01T00:00:00.000000","2002-03-01T00:00:00.000000"],"y":{"dtype":"f8","bdata":"AiuHFtnOtz\u002fsUbgehevBP9NNYhBYOcQ\u002fj8L1KFyPwj8\u002fNV66SQzCP6RwPQrXo8A\u002fkxgEVg4twj9U46WbxCDAP0SLbOf7qcE\u002f2\u002fl+arx0wz9MN4lBYOXAP6RwPQrXo7A\u002f"},"type":"scatter","xaxis":"x3","yaxis":"y3"},{"fill":"tozeroy","fillcolor":"rgba(63,84,146,0.08)","hovertemplate":"\u003cb\u003e%{x|%b %Y}\u003c\u002fb\u003e\u003cbr\u003e%{y:.1%}\u003cextra\u003e\u003c\u002fextra\u003e","line":{"color":"#3F5492","shape":"spline","smoothing":0.6,"width":3},"marker":{"color":["#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492","#5BC4B4","#3F5492","#3F5492","#3F5492","#3F5492","#3F5492"],"line":{"color":"white","width":1.5},"size":8},"mode":"lines+markers","x":["2001-04-01T00:00:00.000000","2001-05-01T00:00:00.000000","2001-06-01T00:00:00.000000","2001-07-01T00:00:00.000000","2001-08-01T00:00:00.000000","2001-09-01T00:00:00.000000","2001-10-01T00:00:00.000000","2001-11-01T00:00:00.000000","2001-12-01T00:00:00.000000","2002-01-01T00:00:00.000000","2002-02-01T00:00:00.000000","2002-03-01T00:00:00.000000"],"y":{"dtype":"f8","bdata":"uB6F61G4jj\u002f6fmq8dJN4P9v5fmq8dJM\u002f\u002fKnx0k1ikD956SYxCKycP3sUrkfhepQ\u002fTDeJQWDloD\u002f6fmq8dJOYP6RwPQrXo7A\u002fRIts5\u002fupsT9aZDvfT42nPzm0yHa+n4o\u002f"},"type":"scatter","xaxis":"x4","yaxis":"y4"}],                        {"template":{"data":{"scatter":[{"type":"scatter"}]}},"xaxis":{"anchor":"y","domain":[0.0,0.455],"matches":"x3","showticklabels":false,"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"showgrid":false,"linecolor":"#c8c8c8","ticks":"outside","tickcolor":"#c8c8c8","dtick":"M3","tickformat":"%b\u003cbr\u003e%Y"},"yaxis":{"anchor":"x","domain":[0.58,1.0],"tickformat":".0%","rangemode":"tozero","tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"gridcolor":"#E6E8F0","zeroline":false,"linecolor":"rgba(0,0,0,0)"},"xaxis2":{"anchor":"y2","domain":[0.545,1.0],"matches":"x4","showticklabels":false,"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"showgrid":false,"linecolor":"#c8c8c8","ticks":"outside","tickcolor":"#c8c8c8","dtick":"M3","tickformat":"%b\u003cbr\u003e%Y"},"yaxis2":{"anchor":"x2","domain":[0.58,1.0],"tickformat":".1f","rangemode":"tozero","tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"gridcolor":"#E6E8F0","zeroline":false,"linecolor":"rgba(0,0,0,0)"},"xaxis3":{"anchor":"y3","domain":[0.0,0.455],"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"showgrid":false,"linecolor":"#c8c8c8","ticks":"outside","tickcolor":"#c8c8c8","dtick":"M3","tickformat":"%b\u003cbr\u003e%Y"},"yaxis3":{"anchor":"x3","domain":[0.0,0.42],"tickformat":".0%","rangemode":"tozero","tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"gridcolor":"#E6E8F0","zeroline":false,"linecolor":"rgba(0,0,0,0)"},"xaxis4":{"anchor":"y4","domain":[0.545,1.0],"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"showgrid":false,"linecolor":"#c8c8c8","ticks":"outside","tickcolor":"#c8c8c8","dtick":"M3","tickformat":"%b\u003cbr\u003e%Y"},"yaxis4":{"anchor":"x4","domain":[0.0,0.42],"tickformat":".1%","rangemode":"tozero","tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"gridcolor":"#E6E8F0","zeroline":false,"linecolor":"rgba(0,0,0,0)"},"annotations":[{"font":{"size":12.5,"family":"Inter, 'Helvetica Neue', Arial, sans-serif","color":"#1F2A4A"},"showarrow":false,"text":"Reply rate (direct emails answered within 7 days)","x":0.007500000000000007,"xanchor":"left","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":12.5,"family":"Inter, 'Helvetica Neue', Arial, sans-serif","color":"#1F2A4A"},"showarrow":false,"text":"Median hours to reply","x":0.5525,"xanchor":"left","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":12.5,"family":"Inter, 'Helvetica Neue', Arial, sans-serif","color":"#1F2A4A"},"showarrow":false,"text":"After-hours share, weekdays (exact timestamps)","x":0.007500000000000007,"xanchor":"left","xref":"paper","y":0.42,"yanchor":"bottom","yref":"paper"},{"font":{"size":12.5,"family":"Inter, 'Helvetica Neue', Arial, sans-serif","color":"#1F2A4A"},"showarrow":false,"text":"Weekend share (exact timestamps)","x":0.5525,"xanchor":"left","xref":"paper","y":0.42,"yanchor":"bottom","yref":"paper"}],"shapes":[{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":997747200000.0,"x1":997747200000.0,"xref":"x","y0":0,"y1":1,"yref":"y domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":1003190400000.0,"x1":1003190400000.0,"xref":"x","y0":0,"y1":1,"yref":"y domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":1007251200000.0,"x1":1007251200000.0,"xref":"x","y0":0,"y1":1,"yref":"y domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":997747200000.0,"x1":997747200000.0,"xref":"x2","y0":0,"y1":1,"yref":"y2 domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":1003190400000.0,"x1":1003190400000.0,"xref":"x2","y0":0,"y1":1,"yref":"y2 domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":1007251200000.0,"x1":1007251200000.0,"xref":"x2","y0":0,"y1":1,"yref":"y2 domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":997747200000.0,"x1":997747200000.0,"xref":"x3","y0":0,"y1":1,"yref":"y3 domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":1003190400000.0,"x1":1003190400000.0,"xref":"x3","y0":0,"y1":1,"yref":"y3 domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":1007251200000.0,"x1":1007251200000.0,"xref":"x3","y0":0,"y1":1,"yref":"y3 domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":997747200000.0,"x1":997747200000.0,"xref":"x4","y0":0,"y1":1,"yref":"y4 domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":1003190400000.0,"x1":1003190400000.0,"xref":"x4","y0":0,"y1":1,"yref":"y4 domain"},{"line":{"color":"#1E8A7A","dash":"dot","width":1.2},"type":"line","x0":1007251200000.0,"x1":1007251200000.0,"xref":"x4","y0":0,"y1":1,"yref":"y4 domain"}],"font":{"family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":13,"color":"#1F2A4A"},"margin":{"l":60,"r":30,"t":30,"b":50},"hoverlabel":{"font":{"family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":12,"color":"#1F2A4A"},"bgcolor":"white","bordercolor":"#d0d0d0"},"legend":{"font":{"size":12},"orientation":"h","yanchor":"bottom","y":1.02,"xanchor":"left","x":0},"height":560,"paper_bgcolor":"white","plot_bgcolor":"white","showlegend":false},                        {"displayModeBar": false, "responsive": true}                    )                };            </script>        </div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-workload-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Workload by month. After-hours and weekend shares use only emails with exact timestamps (from April 2001), because earlier messages were stored with a shifted clock.
+</figcaption>
+</figure>
+</div>
+<p><a href="#fig-events" class="quarto-xref">Figure&nbsp;5</a> tests each change directly, comparing the 30 days before and after each event. The loss disclosure stands out: email per day nearly doubled, and both the reply rate and the reply speed moved sharply.</p>
+<div id="fig-events" class="column-body-outset-right quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-events-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="fig-body">
+<div class="evx" id="evx">
+  <div class="evx-tabs"></div>
+  <div class="evx-grid"></div>
+  <div class="evx-note">30 days before vs. 30 days after. <span class="sigdot"></span> significant (chi-square for shares, Mann-Whitney for reply times); counts are descriptive and not tested.</div>
+</div>
+<script>
+(() => {
+  const D = [{"n": "Skilling resigns", "d": "Aug 14", "rows": [{"l": "Emails per day", "b": "192", "a": "192", "bv": 191.533, "av": 191.867, "ch": 0.17438248239206988, "p": null, "sig": false}, {"l": "Reply rate", "b": "5.9%", "a": "5.2%", "bv": 5.941, "av": 5.204, "ch": -12.405318969870393, "p": "p = 0.165", "sig": false}, {"l": "Median hours to reply", "b": "1.69 h", "a": "2.81 h", "bv": 1.693, "av": 2.814, "ch": 66.21382161842882, "p": "p = 0.045", "sig": true}, {"l": "Weekend share", "b": "2.5%", "a": "2.2%", "bv": 2.514, "av": 2.152, "ch": -14.399363564041357, "p": "p = 0.249", "sig": false}, {"l": "After-hours share", "b": "13.5%", "a": "15.0%", "bv": 13.544, "av": 14.957, "ch": 10.432663910218547, "p": "p = 0.043", "sig": true}, {"l": "Two-way ties", "b": "0.114", "a": "0.111", "bv": 0.114, "av": 0.111, "ch": -2.6315789473684235, "p": null, "sig": false}, {"l": "People in network", "b": "4,400", "a": "4,420", "bv": 4400.0, "av": 4420.0, "ch": 0.45454545454545453, "p": null, "sig": false}]}, {"n": "$618M loss disclosed", "d": "Oct 16", "rows": [{"l": "Emails per day", "b": "368", "a": "631", "bv": 368.167, "av": 631.1, "ch": 71.41677553936123, "p": null, "sig": false}, {"l": "Reply rate", "b": "10.3%", "a": "16.6%", "bv": 10.26, "av": 16.595, "ch": 61.744639376218316, "p": "p < 0.001", "sig": true}, {"l": "Median hours to reply", "b": "1.34 h", "a": "0.70 h", "bv": 1.345, "av": 0.703, "ch": -47.732342007434944, "p": "p < 0.001", "sig": true}, {"l": "Weekend share", "b": "3.0%", "a": "2.8%", "bv": 2.954, "av": 2.825, "ch": -4.366960054163846, "p": "p = 0.546", "sig": false}, {"l": "After-hours share", "b": "13.4%", "a": "13.8%", "bv": 13.402, "av": 13.795, "ch": 2.9323981495299263, "p": "p = 0.353", "sig": false}, {"l": "Two-way ties", "b": "0.155", "a": "0.198", "bv": 0.155, "av": 0.198, "ch": 27.74193548387097, "p": null, "sig": false}, {"l": "People in network", "b": "6,703", "a": "6,789", "bv": 6703.0, "av": 6789.0, "ch": 1.2830076085334925, "p": null, "sig": false}]}, {"n": "Bankruptcy", "d": "Dec 2", "rows": [{"l": "Emails per day", "b": "472", "a": "190", "bv": 472.3, "av": 189.933, "ch": -59.785517679441035, "p": null, "sig": false}, {"l": "Reply rate", "b": "15.0%", "a": "11.9%", "bv": 14.998, "av": 11.915, "ch": -20.556074143219096, "p": "p < 0.001", "sig": true}, {"l": "Median hours to reply", "b": "0.61 h", "a": "0.82 h", "bv": 0.606, "av": 0.821, "ch": 35.478547854785475, "p": "p = 0.004", "sig": true}, {"l": "Weekend share", "b": "2.8%", "a": "5.9%", "bv": 2.798, "av": 5.887, "ch": 110.4002859185132, "p": "p < 0.001", "sig": true}, {"l": "After-hours share", "b": "12.4%", "a": "13.9%", "bv": 12.424, "av": 13.86, "ch": 11.558274307791372, "p": "p = 0.007", "sig": true}, {"l": "Two-way ties", "b": "0.187", "a": "0.192", "bv": 0.187, "av": 0.192, "ch": 2.6737967914438525, "p": null, "sig": false}, {"l": "People in network", "b": "6,390", "a": "3,246", "bv": 6390.0, "av": 3246.0, "ch": -49.2018779342723, "p": null, "sig": false}]}];
+  const root = document.getElementById('evx'), tabs = root.querySelector('.evx-tabs'), grid = root.querySelector('.evx-grid');
+  const show = i => {
+    tabs.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', i === j));
+    grid.innerHTML = D[i].rows.map(r => {
+      const mx = Math.max(r.bv, r.av) || 1, up = r.ch >= 0;
+      return `<div class="evc ${r.sig ? 'sig' : ''}">
+        <div class="evl">${r.l}</div>
+        <div class="evn"><span class="b">${r.b}</span><span class="ar">→</span><span class="a">${r.a}</span></div>
+        <div class="evbars"><i style="width:${r.bv / mx * 100}%"></i><i class="af" style="width:${r.av / mx * 100}%"></i></div>
+        <div class="evm"><span class="${up ? 'up' : 'dn'}">${up ? '▲' : '▼'} ${Math.abs(r.ch).toFixed(0)}%</span><span>${r.p || 'not tested'}</span></div>
+      </div>`; }).join('');
+  };
+  D.forEach((e, i) => { const b = document.createElement('button'); b.innerHTML = `<small>${e.d}</small>${e.n}`; b.onclick = () => show(i); tabs.appendChild(b); });
+  show(1);
+})();
+</script>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-events-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Before and after each event (30-day windows). On the web page, pick an event to see every measure; highlighted measures changed significantly (chi-square for shares, Mann-Whitney for reply times).
+</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-simple callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+What changed, and when
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>The loss disclosure (Oct 16) was the turning point.</strong> The reply rate rose from 10% to 17% and the median reply time fell from 1.3 to 0.7 hours (both <em>p</em> &lt; 0.001).</li>
+<li><strong>The bankruptcy (Dec 2) moved work into the weekend.</strong> The weekend share of email doubled, from 2.8% to 5.9% (<em>p</em> &lt; 0.001); after-hours email rose from 12.4% to 13.9% (<em>p</em> = 0.007), and the reply rate fell back from 15% to 12%.</li>
+<li><strong>Skilling’s resignation (Aug 14) barely registered.</strong> Only small shifts in after-hours share and reply time, both near <em>p</em> = 0.04.</li>
+</ul>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-who" class="level2 page-columns page-full" data-number="5">
+<h2 data-number="5" class="anchored" data-anchor-id="sec-who"><span class="header-section-number">5</span> Who: did the people charged communicate differently?</h2>
+<p><span class="kicker">Zoom level 2 · the people</span></p>
+<p>Zooming in from the network to the people, we asked whether the 28 POIs stood out. Spark built two tables (<code>enron_poi.ipynb</code>). The <strong><code>replies</code></strong> table has one row per email and recipient (for emails to five or fewer people) and records whether that recipient answered in the same thread within seven days, and how fast. The <strong><code>people</code></strong> table has one row for each of the 1,103 people who sent at least 20 internal emails (automated accounts removed), with 21 features in five families: network position (contacts, PageRank, betweenness), response behavior (reply rate, reply speed, share of own emails ignored), volume, timing (after-hours and weekend share on a Houston clock, exact timestamps only), and language (VADER sentiment <span class="citation" data-cites="hutto2014vader">(<a href="#ref-hutto2014vader" role="doc-biblioref">Hutto and Gilbert 2014</a>)</span>, hedging and secrecy terms per 1,000 words).</p>
+<p>Only 11 of the 28 POIs sent enough email to profile, so we use tests that make no assumptions about distributions: Mann-Whitney U tests of POIs against everyone else, with rank-biserial correlation as the effect size and Benjamini-Hochberg correction across the 21 features <span class="citation" data-cites="benjamini1995fdr">(<a href="#ref-benjamini1995fdr" role="doc-biblioref">Benjamini and Hochberg 1995</a>)</span>. We also compare against <strong>other mailbox owners</strong>, the fairer group, since the 150 mailboxes were chosen during the investigation and skew senior.</p>
+<section id="hubs-not-different-writers" class="level3 page-columns page-full" data-number="5.1">
+<h3 data-number="5.1" class="anchored" data-anchor-id="hubs-not-different-writers"><span class="header-section-number">5.1</span> Hubs, not different writers</h3>
+<p><a href="#fig-effects" class="quarto-xref">Figure&nbsp;6</a> shows every feature at once. Eight features survive correction, and all of them describe <strong>position and behavior</strong>: POIs heard from and wrote to far more people, held more PageRank, received more email, sent more weekday email after hours, and were more often left unanswered. None of the <strong>language</strong> features (sentiment, hedging, secrecy terms, negativity) differ significantly.</p>
+<div id="fig-effects" class="column-body-outset-right quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-effects-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="fig-body">
+<div class="plotly-figure">
+<div style="height:640px; width:100%;">                            <div id="plot-q2_effects" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("plot-q2_effects")) {                    Plotly.newPlot(                        "plot-q2_effects",                        [{"customdata":[["Response",0.0407,0.0951,0.0849,0.0537],["Language",0.0811,0.0962,0.0606,0.5695],["Response",0.2862,0.4667,0.2262,0.7438],["Language",0.1314,0.2154,0.0,0.6928],["Volume",62.0,341.0,41.0,0.4882],["Response",1.8869,0.7722,1.1667,0.479],["Volume",6.5385,1.5939,4.3667,0.3822],["Timing",0.0063,0.0025,0.0,0.1951],["Response",1.9464,1.4078,1.0467,0.2577],["Language",0.5657,0.3579,0.4712,0.1035],["Language",4.2713,3.8996,2.3791,0.092],["Network",0.0002,0.0008,0.0,0.0893],["Volume",60.0,27.0,45.0,0.0761]],"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e (%{customdata[0]})\u003cbr\u003eEffect: %{x:+.2f}\u003cbr\u003eMedian: POIs %{customdata[1]:,.3~f} \u00b7 owners %{customdata[2]:,.3~f} \u00b7 staff %{customdata[3]:,.3~f}\u003cbr\u003eBH-adjusted p = %{customdata[4]:.3f}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#B8C0DD","line":{"color":"white","width":1.5},"size":[11,13,11,13,11,11,11,11,11,13,13,11,11],"symbol":["circle","diamond","circle","diamond","circle","circle","circle","circle","circle","diamond","diamond","circle","circle"]},"mode":"markers","name":"Not significant","x":{"dtype":"f8","bdata":"uB6F61G42r+n6Egu\u002fyG9vy0hH\u002fRsVq0\u002f9GxWfa62sj\u002f67evAOSPCP5\u002fNqs\u002fVVsQ\u002fnYAmwoanxz+0WfW52orNP7dif9k9edA\u002fqz5XW7G\u002f1D9lGeJYF7fVP\u002frt68A5I9Y\u002fn6ut2F921z8="},"y":["Reply rate (answers others)","Share of negative emails","Share of sent email that are replies","Secrecy terms per 1k words","Emails sent","Median hours waiting for a reply","Recipients per email","Weekend share","Median hours to reply","Mean sentiment","Hedging per 1k words","Betweenness","Median words per email"],"type":"scatter"},{"customdata":[["Network",164.0,100.0,61.0,0.0252],["Response",0.95,0.9184,0.8824,0.0083],["Timing",0.2192,0.0799,0.0833,0.0042],["Volume",753.0,935.0,263.5,0.0026],["Network",0.0006,0.0008,0.0002,0.0012],["Network",195.0,131.0,56.0,0.0001],["Network",0.0525,0.0005,0.0,0.0],["Network",0.0373,0.0018,0.0,0.0]],"hovertemplate":"\u003cb\u003e%{y}\u003c\u002fb\u003e (%{customdata[0]})\u003cbr\u003eEffect: %{x:+.2f}\u003cbr\u003eMedian: POIs %{customdata[1]:,.3~f} \u00b7 owners %{customdata[2]:,.3~f} \u00b7 staff %{customdata[3]:,.3~f}\u003cbr\u003eBH-adjusted p = %{customdata[4]:.3f}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#3F5492","line":{"color":"white","width":1.5},"size":[11,11,11,11,11,11,11,11],"symbol":["circle","circle","circle","circle","circle","circle","circle","circle"]},"mode":"markers","name":"Significant after BH correction","x":{"dtype":"f8","bdata":"oBov3SQG3T+At0CC4sfgP9xoAG+BBOM\u002fUdobfGEy4z9sCfmgZ7PkP55eKcsQx+g\u002flkOLbOf76T89LNSa5h3rPw=="},"y":["People written to","Share of own emails ignored","After-hours share (weekdays)","Emails received (internal)","PageRank","People heard from","Share of sent email to POIs","Share of received email from POIs"],"type":"scatter"}],                        {"template":{"data":{"scatter":[{"type":"scatter"}]}},"shapes":[{"line":{"color":"#B8C0DD","width":2},"type":"line","x0":0,"x1":-0.4175,"y0":"Reply rate (answers others)","y1":"Reply rate (answers others)"},{"line":{"color":"#B8C0DD","width":2},"type":"line","x0":0,"x1":-0.1138,"y0":"Share of negative emails","y1":"Share of negative emails"},{"line":{"color":"#B8C0DD","width":2},"type":"line","x0":0,"x1":0.0573,"y0":"Share of sent email that are replies","y1":"Share of sent email that are replies"},{"line":{"color":"#B8C0DD","width":2},"type":"line","x0":0,"x1":0.0731,"y0":"Secrecy terms per 1k words","y1":"Secrecy terms per 1k words"},{"line":{"color":"#B8C0DD","width":2},"type":"line","x0":0,"x1":0.1417,"y0":"Emails sent","y1":"Emails sent"},{"line":{"color":"#B8C0DD","width":2},"type":"line","x0":0,"x1":0.1589,"y0":"Median hours waiting for a reply","y1":"Median hours waiting for a reply"},{"line":{"color":"#B8C0DD","width":2},"type":"line","x0":0,"x1":0.1848,"y0":"Recipients per email","y1":"Recipients per email"},{"line":{"color":"#B8C0DD","width":2},"type":"line","x0":0,"x1":0.2308,"y0":"Weekend share","y1":"Weekend share"},{"line":{"color":"#B8C0DD","width":2},"type":"line","x0":0,"x1":0.2574,"y0":"Median hours to reply","y1":"Median hours to reply"},{"line":{"color":"#B8C0DD","width":2},"type":"line","x0":0,"x1":0.3242,"y0":"Mean sentiment","y1":"Mean sentiment"},{"line":{"color":"#B8C0DD","width":2},"type":"line","x0":0,"x1":0.3393,"y0":"Hedging per 1k words","y1":"Hedging per 1k words"},{"line":{"color":"#B8C0DD","width":2},"type":"line","x0":0,"x1":0.3459,"y0":"Betweenness","y1":"Betweenness"},{"line":{"color":"#B8C0DD","width":2},"type":"line","x0":0,"x1":0.3666,"y0":"Median words per email","y1":"Median words per email"},{"line":{"color":"#3F5492","width":2},"type":"line","x0":0,"x1":0.4535,"y0":"People written to","y1":"People written to"},{"line":{"color":"#3F5492","width":2},"type":"line","x0":0,"x1":0.5244,"y0":"Share of own emails ignored","y1":"Share of own emails ignored"},{"line":{"color":"#3F5492","width":2},"type":"line","x0":0,"x1":0.5943,"y0":"After-hours share (weekdays)","y1":"After-hours share (weekdays)"},{"line":{"color":"#3F5492","width":2},"type":"line","x0":0,"x1":0.5999,"y0":"Emails received (internal)","y1":"Emails received (internal)"},{"line":{"color":"#3F5492","width":2},"type":"line","x0":0,"x1":0.6469,"y0":"PageRank","y1":"PageRank"},{"line":{"color":"#3F5492","width":2},"type":"line","x0":0,"x1":0.7743,"y0":"People heard from","y1":"People heard from"},{"line":{"color":"#3F5492","width":2},"type":"line","x0":0,"x1":0.812,"y0":"Share of sent email to POIs","y1":"Share of sent email to POIs"},{"line":{"color":"#3F5492","width":2},"type":"line","x0":0,"x1":0.8474,"y0":"Share of received email from POIs","y1":"Share of received email from POIs"},{"line":{"color":"#9a9a9a","width":1},"type":"line","x0":0,"x1":0,"xref":"x","y0":0,"y1":1,"yref":"y domain"}],"annotations":[{"align":"left","font":{"color":"#5A6380","size":11.5,"family":"Inter, 'Helvetica Neue', Arial, sans-serif"},"showarrow":false,"text":"\u25c6 \u003cb\u003eLanguage features\u003c\u002fb\u003e\u003cbr\u003e(sentiment, hedging, secrecy,\u003cbr\u003enegativity): none significant","x":-0.95,"xanchor":"left","y":"Median hours to reply"},{"font":{"color":"#5A6380","size":11,"family":"Inter, 'Helvetica Neue', Arial, sans-serif"},"showarrow":false,"text":"POIs score higher \u2192","x":0.98,"xanchor":"right","xref":"x","y":0.02,"yref":"paper"},{"font":{"color":"#5A6380","size":11,"family":"Inter, 'Helvetica Neue', Arial, sans-serif"},"showarrow":false,"text":"\u2190 POIs score lower","x":-0.98,"xanchor":"left","xref":"x","y":0.02,"yref":"paper"}],"font":{"family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":13,"color":"#1F2A4A"},"margin":{"l":250,"r":30,"t":30,"b":50},"hoverlabel":{"font":{"family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":12,"color":"#1F2A4A"},"bgcolor":"white","bordercolor":"#d0d0d0"},"legend":{"font":{"size":12},"orientation":"h","yanchor":"bottom","y":1.02,"xanchor":"left","x":0},"height":640,"paper_bgcolor":"white","plot_bgcolor":"white","showlegend":true,"xaxis":{"tickfont":{"color":"#5A6380","size":12},"title":{"text":"Effect size (rank-biserial correlation, POIs vs. everyone else)"},"showgrid":true,"linecolor":"#c8c8c8","ticks":"outside","tickcolor":"#c8c8c8","range":[-1,1],"gridcolor":"#E6E8F0","zeroline":false},"yaxis":{"tickfont":{"color":"#1F2A4A","size":12},"title":{"font":{"color":"#5A6380","size":12}},"gridcolor":"#E6E8F0","zeroline":false,"linecolor":"rgba(0,0,0,0)","showgrid":false}},                        {"displayModeBar": false, "responsive": true}                    )                };            </script>        </div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-effects-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: How POIs differ from everyone else, feature by feature. Effect size is the rank-biserial correlation (−1 to +1); blue features remain significant after Benjamini-Hochberg correction. Diamonds mark language features. Hover for each group’s median.
+</figcaption>
+</figure>
+</div>
+<p><a href="#fig-medians" class="quarto-xref">Figure&nbsp;7</a> puts the medians side by side for the three groups. The pattern is consistent: POIs sit at the center of the network. They heard from a median of 195 people, against 131 for other mailbox owners and 56 for other employees. Yet they answered only 4% of the email they received (10% and 8% for the others), 95% of their own emails went unanswered, and 22% of their weekday email went out after hours, against 8% for both other groups.</p>
+<div id="fig-medians" class="column-body-outset-right quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-medians-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="fig-body">
+<div class="plotly-figure">
+<div style="height:600px; width:100%;">                            <div id="plot-q2_medians" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("plot-q2_medians")) {                    Plotly.newPlot(                        "plot-q2_medians",                        [{"hovertemplate":"\u003cb\u003ePeople heard from\u003c\u002fb\u003e\u003cbr\u003ePOIs: 195\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#3F5492","line":{"color":"white","width":1.5},"size":15},"mode":"markers","name":"POIs","showlegend":true,"x":[195.0],"y":[0],"type":"scatter","xaxis":"x","yaxis":"y"},{"hovertemplate":"\u003cb\u003ePeople heard from\u003c\u002fb\u003e\u003cbr\u003eOther mailbox owners: 131\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#7383B6","line":{"color":"white","width":1.5},"size":12},"mode":"markers","name":"Other mailbox owners","showlegend":true,"x":[131.0],"y":[0],"type":"scatter","xaxis":"x","yaxis":"y"},{"hovertemplate":"\u003cb\u003ePeople heard from\u003c\u002fb\u003e\u003cbr\u003eOther employees: 56\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#B8C0DD","line":{"color":"white","width":1.5},"size":12},"mode":"markers","name":"Other employees","showlegend":true,"x":[56.0],"y":[0],"type":"scatter","xaxis":"x","yaxis":"y"},{"hovertemplate":"\u003cb\u003ePeople written to\u003c\u002fb\u003e\u003cbr\u003ePOIs: 164\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#3F5492","line":{"color":"white","width":1.5},"size":15},"mode":"markers","name":"POIs","showlegend":false,"x":[164.0],"y":[0],"type":"scatter","xaxis":"x2","yaxis":"y2"},{"hovertemplate":"\u003cb\u003ePeople written to\u003c\u002fb\u003e\u003cbr\u003eOther mailbox owners: 100\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#7383B6","line":{"color":"white","width":1.5},"size":12},"mode":"markers","name":"Other mailbox owners","showlegend":false,"x":[100.0],"y":[0],"type":"scatter","xaxis":"x2","yaxis":"y2"},{"hovertemplate":"\u003cb\u003ePeople written to\u003c\u002fb\u003e\u003cbr\u003eOther employees: 61\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#B8C0DD","line":{"color":"white","width":1.5},"size":12},"mode":"markers","name":"Other employees","showlegend":false,"x":[61.0],"y":[0],"type":"scatter","xaxis":"x2","yaxis":"y2"},{"hovertemplate":"\u003cb\u003eShare of own emails ignored\u003c\u002fb\u003e\u003cbr\u003ePOIs: 95%\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#3F5492","line":{"color":"white","width":1.5},"size":15},"mode":"markers","name":"POIs","showlegend":false,"x":[0.95],"y":[0],"type":"scatter","xaxis":"x3","yaxis":"y3"},{"hovertemplate":"\u003cb\u003eShare of own emails ignored\u003c\u002fb\u003e\u003cbr\u003eOther mailbox owners: 92%\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#7383B6","line":{"color":"white","width":1.5},"size":12},"mode":"markers","name":"Other mailbox owners","showlegend":false,"x":[0.9184],"y":[0],"type":"scatter","xaxis":"x3","yaxis":"y3"},{"hovertemplate":"\u003cb\u003eShare of own emails ignored\u003c\u002fb\u003e\u003cbr\u003eOther employees: 88%\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#B8C0DD","line":{"color":"white","width":1.5},"size":12},"mode":"markers","name":"Other employees","showlegend":false,"x":[0.8824],"y":[0],"type":"scatter","xaxis":"x3","yaxis":"y3"},{"hovertemplate":"\u003cb\u003eReply rate (answers others)\u003c\u002fb\u003e\u003cbr\u003ePOIs: 4%\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#3F5492","line":{"color":"white","width":1.5},"size":15},"mode":"markers","name":"POIs","showlegend":false,"x":[0.0407],"y":[0],"type":"scatter","xaxis":"x4","yaxis":"y4"},{"hovertemplate":"\u003cb\u003eReply rate (answers others)\u003c\u002fb\u003e\u003cbr\u003eOther mailbox owners: 10%\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#7383B6","line":{"color":"white","width":1.5},"size":12},"mode":"markers","name":"Other mailbox owners","showlegend":false,"x":[0.0951],"y":[0],"type":"scatter","xaxis":"x4","yaxis":"y4"},{"hovertemplate":"\u003cb\u003eReply rate (answers others)\u003c\u002fb\u003e\u003cbr\u003eOther employees: 8%\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#B8C0DD","line":{"color":"white","width":1.5},"size":12},"mode":"markers","name":"Other employees","showlegend":false,"x":[0.0849],"y":[0],"type":"scatter","xaxis":"x4","yaxis":"y4"},{"hovertemplate":"\u003cb\u003eAfter-hours share (weekdays)\u003c\u002fb\u003e\u003cbr\u003ePOIs: 22%\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#3F5492","line":{"color":"white","width":1.5},"size":15},"mode":"markers","name":"POIs","showlegend":false,"x":[0.2192],"y":[0],"type":"scatter","xaxis":"x5","yaxis":"y5"},{"hovertemplate":"\u003cb\u003eAfter-hours share (weekdays)\u003c\u002fb\u003e\u003cbr\u003eOther mailbox owners: 8%\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#7383B6","line":{"color":"white","width":1.5},"size":12},"mode":"markers","name":"Other mailbox owners","showlegend":false,"x":[0.0799],"y":[0],"type":"scatter","xaxis":"x5","yaxis":"y5"},{"hovertemplate":"\u003cb\u003eAfter-hours share (weekdays)\u003c\u002fb\u003e\u003cbr\u003eOther employees: 8%\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#B8C0DD","line":{"color":"white","width":1.5},"size":12},"mode":"markers","name":"Other employees","showlegend":false,"x":[0.0833],"y":[0],"type":"scatter","xaxis":"x5","yaxis":"y5"},{"hovertemplate":"\u003cb\u003eMean sentiment\u003c\u002fb\u003e\u003cbr\u003ePOIs: 0.57\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#3F5492","line":{"color":"white","width":1.5},"size":15},"mode":"markers","name":"POIs","showlegend":false,"x":[0.5657],"y":[0],"type":"scatter","xaxis":"x6","yaxis":"y6"},{"hovertemplate":"\u003cb\u003eMean sentiment\u003c\u002fb\u003e\u003cbr\u003eOther mailbox owners: 0.36\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#7383B6","line":{"color":"white","width":1.5},"size":12},"mode":"markers","name":"Other mailbox owners","showlegend":false,"x":[0.3579],"y":[0],"type":"scatter","xaxis":"x6","yaxis":"y6"},{"hovertemplate":"\u003cb\u003eMean sentiment\u003c\u002fb\u003e\u003cbr\u003eOther employees: 0.47\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#B8C0DD","line":{"color":"white","width":1.5},"size":12},"mode":"markers","name":"Other employees","showlegend":false,"x":[0.4712],"y":[0],"type":"scatter","xaxis":"x6","yaxis":"y6"},{"hovertemplate":"\u003cb\u003eHedging per 1k words\u003c\u002fb\u003e\u003cbr\u003ePOIs: 4.3\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#3F5492","line":{"color":"white","width":1.5},"size":15},"mode":"markers","name":"POIs","showlegend":false,"x":[4.2713],"y":[0],"type":"scatter","xaxis":"x7","yaxis":"y7"},{"hovertemplate":"\u003cb\u003eHedging per 1k words\u003c\u002fb\u003e\u003cbr\u003eOther mailbox owners: 3.9\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#7383B6","line":{"color":"white","width":1.5},"size":12},"mode":"markers","name":"Other mailbox owners","showlegend":false,"x":[3.8996],"y":[0],"type":"scatter","xaxis":"x7","yaxis":"y7"},{"hovertemplate":"\u003cb\u003eHedging per 1k words\u003c\u002fb\u003e\u003cbr\u003eOther employees: 2.4\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":"#B8C0DD","line":{"color":"white","width":1.5},"size":12},"mode":"markers","name":"Other employees","showlegend":false,"x":[2.3791],"y":[0],"type":"scatter","xaxis":"x7","yaxis":"y7"}],                        {"template":{"data":{"scatter":[{"type":"scatter"}]}},"xaxis":{"anchor":"y","domain":[0.0,1.0],"range":[0,218.40000000000003],"visible":false,"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"showgrid":false,"linecolor":"#c8c8c8","ticks":"outside","tickcolor":"#c8c8c8"},"yaxis":{"anchor":"x","domain":[0.8828571428571428,0.9999999999999999],"visible":false,"range":[-1,1],"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"gridcolor":"#E6E8F0","zeroline":false,"linecolor":"rgba(0,0,0,0)"},"xaxis2":{"anchor":"y2","domain":[0.0,1.0],"range":[0,183.68],"visible":false,"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"showgrid":false,"linecolor":"#c8c8c8","ticks":"outside","tickcolor":"#c8c8c8"},"yaxis2":{"anchor":"x2","domain":[0.7357142857142858,0.8528571428571429],"visible":false,"range":[-1,1],"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"gridcolor":"#E6E8F0","zeroline":false,"linecolor":"rgba(0,0,0,0)"},"xaxis3":{"anchor":"y3","domain":[0.0,1.0],"range":[0,1.064],"visible":false,"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"showgrid":false,"linecolor":"#c8c8c8","ticks":"outside","tickcolor":"#c8c8c8"},"yaxis3":{"anchor":"x3","domain":[0.5885714285714285,0.7057142857142856],"visible":false,"range":[-1,1],"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"gridcolor":"#E6E8F0","zeroline":false,"linecolor":"rgba(0,0,0,0)"},"xaxis4":{"anchor":"y4","domain":[0.0,1.0],"range":[0,0.10651200000000001],"visible":false,"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"showgrid":false,"linecolor":"#c8c8c8","ticks":"outside","tickcolor":"#c8c8c8"},"yaxis4":{"anchor":"x4","domain":[0.4414285714285714,0.5585714285714285],"visible":false,"range":[-1,1],"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"gridcolor":"#E6E8F0","zeroline":false,"linecolor":"rgba(0,0,0,0)"},"xaxis5":{"anchor":"y5","domain":[0.0,1.0],"range":[0,0.24550400000000003],"visible":false,"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"showgrid":false,"linecolor":"#c8c8c8","ticks":"outside","tickcolor":"#c8c8c8"},"yaxis5":{"anchor":"x5","domain":[0.29428571428571426,0.4114285714285714],"visible":false,"range":[-1,1],"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"gridcolor":"#E6E8F0","zeroline":false,"linecolor":"rgba(0,0,0,0)"},"xaxis6":{"anchor":"y6","domain":[0.0,1.0],"range":[0,0.633584],"visible":false,"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"showgrid":false,"linecolor":"#c8c8c8","ticks":"outside","tickcolor":"#c8c8c8"},"yaxis6":{"anchor":"x6","domain":[0.14714285714285713,0.2642857142857143],"visible":false,"range":[-1,1],"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"gridcolor":"#E6E8F0","zeroline":false,"linecolor":"rgba(0,0,0,0)"},"xaxis7":{"anchor":"y7","domain":[0.0,1.0],"range":[0,4.783856000000001],"visible":false,"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"showgrid":false,"linecolor":"#c8c8c8","ticks":"outside","tickcolor":"#c8c8c8"},"yaxis7":{"anchor":"x7","domain":[0.0,0.11714285714285715],"visible":false,"range":[-1,1],"tickfont":{"color":"#5A6380","size":12},"title":{"font":{"color":"#5A6380","size":12}},"gridcolor":"#E6E8F0","zeroline":false,"linecolor":"rgba(0,0,0,0)"},"shapes":[{"line":{"color":"#E6E8F0","width":2},"type":"line","x0":0,"x1":218.40000000000003,"xref":"x","y0":0,"y1":0,"yref":"y"},{"line":{"color":"#dfe3e8","width":7},"type":"line","x0":56.0,"x1":195.0,"xref":"x","y0":0,"y1":0,"yref":"y"},{"line":{"color":"#E6E8F0","width":2},"type":"line","x0":0,"x1":183.68,"xref":"x2","y0":0,"y1":0,"yref":"y2"},{"line":{"color":"#dfe3e8","width":7},"type":"line","x0":61.0,"x1":164.0,"xref":"x2","y0":0,"y1":0,"yref":"y2"},{"line":{"color":"#E6E8F0","width":2},"type":"line","x0":0,"x1":1.064,"xref":"x3","y0":0,"y1":0,"yref":"y3"},{"line":{"color":"#dfe3e8","width":7},"type":"line","x0":0.8824,"x1":0.95,"xref":"x3","y0":0,"y1":0,"yref":"y3"},{"line":{"color":"#E6E8F0","width":2},"type":"line","x0":0,"x1":0.10651200000000001,"xref":"x4","y0":0,"y1":0,"yref":"y4"},{"line":{"color":"#dfe3e8","width":7},"type":"line","x0":0.0407,"x1":0.0951,"xref":"x4","y0":0,"y1":0,"yref":"y4"},{"line":{"color":"#E6E8F0","width":2},"type":"line","x0":0,"x1":0.24550400000000003,"xref":"x5","y0":0,"y1":0,"yref":"y5"},{"line":{"color":"#dfe3e8","width":7},"type":"line","x0":0.0799,"x1":0.2192,"xref":"x5","y0":0,"y1":0,"yref":"y5"},{"line":{"color":"#E6E8F0","width":2},"type":"line","x0":0,"x1":0.633584,"xref":"x6","y0":0,"y1":0,"yref":"y6"},{"line":{"color":"#dfe3e8","width":7},"type":"line","x0":0.3579,"x1":0.5657,"xref":"x6","y0":0,"y1":0,"yref":"y6"},{"line":{"color":"#E6E8F0","width":2},"type":"line","x0":0,"x1":4.783856000000001,"xref":"x7","y0":0,"y1":0,"yref":"y7"},{"line":{"color":"#dfe3e8","width":7},"type":"line","x0":2.3791,"x1":4.2713,"xref":"x7","y0":0,"y1":0,"yref":"y7"}],"annotations":[{"font":{"color":"#1F2A4A","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":12},"showarrow":false,"text":"\u003cb\u003ePeople heard from\u003c\u002fb\u003e","x":0,"xanchor":"right","xref":"paper","xshift":-12,"y":0,"yref":"y"},{"font":{"color":"#3F5492","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":11.5},"showarrow":false,"text":"195","x":195.0,"xref":"x","y":0,"yref":"y","yshift":16},{"font":{"color":"#5A6380","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":11},"showarrow":false,"text":"131","x":131.0,"xref":"x","y":0,"yref":"y","yshift":-16},{"font":{"color":"#5A6380","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":11},"showarrow":false,"text":"56","x":56.0,"xref":"x","y":0,"yref":"y","yshift":-16},{"font":{"color":"#1F2A4A","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":12},"showarrow":false,"text":"\u003cb\u003ePeople written to\u003c\u002fb\u003e","x":0,"xanchor":"right","xref":"paper","xshift":-12,"y":0,"yref":"y2"},{"font":{"color":"#3F5492","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":11.5},"showarrow":false,"text":"164","x":164.0,"xref":"x2","y":0,"yref":"y2","yshift":16},{"font":{"color":"#5A6380","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":11},"showarrow":false,"text":"100","x":100.0,"xref":"x2","y":0,"yref":"y2","yshift":-16},{"font":{"color":"#5A6380","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":11},"showarrow":false,"text":"61","x":61.0,"xref":"x2","y":0,"yref":"y2","yshift":-16},{"font":{"color":"#1F2A4A","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":12},"showarrow":false,"text":"\u003cb\u003eShare of own emails ignored\u003c\u002fb\u003e","x":0,"xanchor":"right","xref":"paper","xshift":-12,"y":0,"yref":"y3"},{"font":{"color":"#3F5492","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":11.5},"showarrow":false,"text":"95%","x":0.95,"xref":"x3","y":0,"yref":"y3","yshift":16},{"font":{"color":"#5A6380","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":11},"showarrow":false,"text":"92% \u00b7 88%","x":0.9004,"xref":"x3","y":0,"yref":"y3","yshift":-16},{"font":{"color":"#1F2A4A","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":12},"showarrow":false,"text":"\u003cb\u003eReply rate (answers others)\u003c\u002fb\u003e","x":0,"xanchor":"right","xref":"paper","xshift":-12,"y":0,"yref":"y4"},{"font":{"color":"#3F5492","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":11.5},"showarrow":false,"text":"4%","x":0.0407,"xref":"x4","y":0,"yref":"y4","yshift":16},{"font":{"color":"#5A6380","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":11},"showarrow":false,"text":"10%","x":0.0951,"xref":"x4","y":0,"yref":"y4","yshift":-16},{"font":{"color":"#5A6380","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":11},"showarrow":false,"text":"8%","x":0.0849,"xref":"x4","y":0,"yref":"y4","yshift":-16},{"font":{"color":"#1F2A4A","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":12},"showarrow":false,"text":"\u003cb\u003eAfter-hours share (weekdays)\u003c\u002fb\u003e","x":0,"xanchor":"right","xref":"paper","xshift":-12,"y":0,"yref":"y5"},{"font":{"color":"#3F5492","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":11.5},"showarrow":false,"text":"22%","x":0.2192,"xref":"x5","y":0,"yref":"y5","yshift":16},{"font":{"color":"#5A6380","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":11},"showarrow":false,"text":"8% \u00b7 8%","x":0.0816,"xref":"x5","y":0,"yref":"y5","yshift":-16},{"font":{"color":"#1F2A4A","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":12},"showarrow":false,"text":"\u003cb\u003eMean sentiment\u003c\u002fb\u003e","x":0,"xanchor":"right","xref":"paper","xshift":-12,"y":0,"yref":"y6"},{"font":{"color":"#3F5492","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":11.5},"showarrow":false,"text":"0.57","x":0.5657,"xref":"x6","y":0,"yref":"y6","yshift":16},{"font":{"color":"#5A6380","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":11},"showarrow":false,"text":"0.36","x":0.3579,"xref":"x6","y":0,"yref":"y6","yshift":-16},{"font":{"color":"#5A6380","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":11},"showarrow":false,"text":"0.47","x":0.4712,"xref":"x6","y":0,"yref":"y6","yshift":-16},{"font":{"color":"#1F2A4A","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":12},"showarrow":false,"text":"\u003cb\u003eHedging per 1k words\u003c\u002fb\u003e","x":0,"xanchor":"right","xref":"paper","xshift":-12,"y":0,"yref":"y7"},{"font":{"color":"#3F5492","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":11.5},"showarrow":false,"text":"4.3","x":4.2713,"xref":"x7","y":0,"yref":"y7","yshift":16},{"font":{"color":"#5A6380","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":11},"showarrow":false,"text":"3.9","x":3.8996,"xref":"x7","y":0,"yref":"y7","yshift":-16},{"font":{"color":"#5A6380","family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":11},"showarrow":false,"text":"2.4","x":2.3791,"xref":"x7","y":0,"yref":"y7","yshift":-16},{"font":{"color":"#5A6380","size":11},"showarrow":false,"text":"Each row starts at zero. Group medians; people with 20+ internal emails sent.","x":0,"xanchor":"left","xref":"paper","y":-0.04,"yref":"paper"}],"font":{"family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":13,"color":"#1F2A4A"},"margin":{"l":230,"r":30,"t":50,"b":50},"hoverlabel":{"font":{"family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":12,"color":"#1F2A4A"},"bgcolor":"white","bordercolor":"#d0d0d0"},"legend":{"font":{"size":12},"orientation":"h","yanchor":"bottom","y":1.05,"xanchor":"left","x":0},"height":600,"paper_bgcolor":"white","plot_bgcolor":"white","showlegend":true},                        {"displayModeBar": false, "responsive": true}                    )                };            </script>        </div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-medians-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: Group medians for seven features. POIs (dark blue) against other mailbox owners (mid blue) and other employees (light). Hover for exact values.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="could-a-model-find-them" class="level3 page-columns page-full" data-number="5.2">
+<h3 data-number="5.2" class="anchored" data-anchor-id="could-a-model-find-them"><span class="header-section-number">5.2</span> Could a model find them?</h3>
+<p>If POIs behave like hubs, can a model flag them from email alone? We trained logistic regression and random forest models on the <code>people</code> table, leaving out the features that use the POI label itself (share of email to or from POIs), with repeated stratified cross-validation. Because POIs are only 1% of people, we judge the models by average precision and by how many POIs they rank in the top 11, not by accuracy (<a href="#tbl-models" class="quarto-xref">Table&nbsp;3</a>).</p>
+<div id="tbl-models" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: POI classifiers. Average precision is about 15 times the random baseline, but the models are not reliable at finding individuals.
+</figcaption>
+<div aria-describedby="tbl-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Average precision</th>
+<th>Baseline (POI share)</th>
+<th>ROC-AUC</th>
+<th>POIs in top 11</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Logistic regression</td>
+<td>0.149</td>
+<td>0.010</td>
+<td>0.823</td>
+<td><strong>2 of 11</strong></td>
+</tr>
+<tr class="even">
+<td>Random forest</td>
+<td>0.109</td>
+<td>0.010</td>
+<td>0.879</td>
+<td>1 of 11</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The best model places <strong>2 of 11 POIs</strong> in its top 11: Kenneth Lay at #2 and Timothy Belden at #10 (<a href="#fig-ranking" class="quarto-xref">Figure&nbsp;8</a>). Its other top picks are mostly senior employees and mailbox owners, which is exactly what the effect sizes predict: the model learns <em>seniority and centrality</em>, which POIs share with many people who were never charged. We show non-POIs by role only; a high score is not an accusation.</p>
+<div class="top11" id="top11">
+  <div class="t11-row"></div>
+  <div class="t11-tip">Hover a person. Non-POIs are shown by role only.</div>
+</div>
+<script>
+(() => {
+  const P = [{"r": 1, "poi": false, "name": "", "who": "Employee", "sent": 64, "s": 0.985}, {"r": 2, "poi": true, "name": "Kenneth Lay", "who": "Kenneth Lay \u00b7 POI, convicted", "sent": 60, "s": 0.973}, {"r": 3, "poi": false, "name": "", "who": "Employee", "sent": 41, "s": 0.971}, {"r": 4, "poi": false, "name": "", "who": "Employee, mailbox owner", "sent": 20, "s": 0.967}, {"r": 5, "poi": false, "name": "", "who": "Employee, mailbox owner", "sent": 1560, "s": 0.936}, {"r": 6, "poi": false, "name": "", "who": "Employee", "sent": 55, "s": 0.922}, {"r": 7, "poi": false, "name": "", "who": "Employee, mailbox owner", "sent": 787, "s": 0.921}, {"r": 8, "poi": false, "name": "", "who": "Employee", "sent": 36, "s": 0.915}, {"r": 9, "poi": false, "name": "", "who": "Employee", "sent": 40, "s": 0.892}, {"r": 10, "poi": true, "name": "Timothy Belden", "who": "Timothy Belden \u00b7 POI, convicted", "sent": 257, "s": 0.885}, {"r": 11, "poi": false, "name": "", "who": "Employee", "sent": 179, "s": 0.881}];
+  const root = document.getElementById('top11'), row = root.querySelector('.t11-row'), tip = root.querySelector('.t11-tip');
+  P.forEach(p => {
+    const d = document.createElement('div'); d.className = 'pp' + (p.poi ? ' poi' : '');
+    d.innerHTML = `<div class="hd"></div><div class="bd"></div><div class="rk">#${p.r}</div><div class="nm">${p.name}</div>`;
+    d.onmouseenter = () => { tip.innerHTML = `<b>#${p.r}</b> · ${p.who} · model score ${p.s.toFixed(3)} · ${p.sent.toLocaleString()} emails sent`; row.querySelectorAll('.pp').forEach(x => x.classList.remove('on')); d.classList.add('on'); };
+    row.appendChild(d);
+  });
+})();
+</script>
+<div id="fig-ranking" class="column-body-outset-right quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ranking-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="fig-body">
+<div class="plotly-figure">
+<div style="height:470px; width:100%;">                            <div id="plot-q2_ranking" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("plot-q2_ranking")) {                    Plotly.newPlot(                        "plot-q2_ranking",                        [{"customdata":{"dtype":"i2","bdata":"rgcjANIBHgCzAAEBKAAkABMDNwAYBhQAKQA8AEAA","shape":"15, 1"},"hovertemplate":"%{y}\u003cbr\u003eModel score: %{x:.3f}\u003cbr\u003eEmails sent: %{customdata[0]:,}\u003cextra\u003e\u003c\u002fextra\u003e","marker":{"color":["#B8C0DD","#B8C0DD","#B8C0DD","#B8C0DD","#B8C0DD","#5BC4B4","#B8C0DD","#B8C0DD","#B8C0DD","#B8C0DD","#B8C0DD","#B8C0DD","#B8C0DD","#5BC4B4","#B8C0DD"],"cornerradius":4,"line":{"width":0}},"orientation":"h","x":{"dtype":"f8","bdata":"rYTukjir6j8yc4HLY83qP8lVLH5T2Oo\u002fTOKsiJro6z\u002fyC68keS7sPzQRNjy9Uuw\u002f1xael4qN7D9LBKp\u002fEEntP1ySA3Y1ee0\u002fy0xp\u002fS2B7T8hsd09QPftP+Y8Y1+y8e4\u002fOBWpMLYQ7z8gYK3aNSHvP2eBdocUg+8\u002f"},"y":["#15  Employee, mailbox owner","#14  Employee","#13  Employee, mailbox owner","#12  Employee","#11  Employee","#10  \u003cb\u003eTimothy Belden\u003c\u002fb\u003e (POI, convicted)","#9  Employee","#8  Employee","#7  Employee, mailbox owner","#6  Employee","#5  Employee, mailbox owner","#4  Employee, mailbox owner","#3  Employee","#2  \u003cb\u003eKenneth Lay\u003c\u002fb\u003e (POI, convicted)","#1  Employee"],"type":"bar"}],                        {"template":{"data":{"scatter":[{"type":"scatter"}]}},"shapes":[{"line":{"color":"#9a9a9a","width":1},"type":"line","x0":0,"x1":0,"xref":"x","y0":0,"y1":1,"yref":"y domain"}],"font":{"family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":13,"color":"#1F2A4A"},"margin":{"l":300,"r":30,"t":30,"b":50},"hoverlabel":{"font":{"family":"Inter, 'Helvetica Neue', Arial, sans-serif","size":12,"color":"#1F2A4A"},"bgcolor":"white","bordercolor":"#d0d0d0"},"legend":{"font":{"size":12},"orientation":"h","yanchor":"bottom","y":1.02,"xanchor":"left","x":0},"height":470,"paper_bgcolor":"white","plot_bgcolor":"white","showlegend":false,"xaxis":{"tickfont":{"color":"#5A6380","size":12},"title":{"text":"Model score (higher = more POI-like email behavior)"},"showgrid":true,"linecolor":"#c8c8c8","ticks":"outside","tickcolor":"#c8c8c8","range":[0.75,1.0],"gridcolor":"#E6E8F0"},"yaxis":{"tickfont":{"color":"#1F2A4A","size":12},"title":{"font":{"color":"#5A6380","size":12}},"gridcolor":"#E6E8F0","zeroline":false,"linecolor":"rgba(0,0,0,0)","showgrid":false}},                        {"displayModeBar": false, "responsive": true}                    )                };            </script>        </div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ranking-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: The 15 people the logistic-regression model ranks as most POI-like. POIs are named; everyone else is shown by role.
+</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-simple callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Who sat at the center
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>POIs were hubs.</strong> They heard from a median of 195 people, held more PageRank, and received more email than other mailbox owners and other employees.</li>
+<li><strong>They answered less and worked later.</strong> A 4% reply rate, 95% of their own emails unanswered, and 22% of weekday email sent after hours.</li>
+<li><strong>They wrote like everyone else.</strong> No significant difference in sentiment, hedging, secrecy or negativity.</li>
+<li><strong>Behavior shows role, not guilt.</strong> The best model flags 2 of 11 POIs; its other top picks are senior colleagues.</li>
+</ul>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-what" class="level2" data-number="6">
+<h2 data-number="6" class="anchored" data-anchor-id="sec-what"><span class="header-section-number">6</span> What: finding the emails that mattered</h2>
+<p><span class="kicker">Zoom level 3 · the words</span></p>
+<div class="pull">
+<p>Nobody writes “let’s hide losses.” They write “Raptor unwind.”</p>
+</div>
+<p>Keyword search fails on this corpus because the important emails rarely use the words an investigator would type. So we built search by meaning (<code>embed_emails.py</code>, <code>semantic_search.ipynb</code>; <a href="#fig-search" class="quarto-xref">Figure&nbsp;9</a>). Spark strips quoted replies, forwards and near-empty messages from each email, then embeds the remaining 226,504 emails in parallel across 64 partitions with <code>all-MiniLM-L6-v2</code>, a compact sentence-transformer that maps text to 384 numbers capturing its meaning <span class="citation" data-cites="reimers2019sbert wang2020minilm">(<a href="#ref-reimers2019sbert" role="doc-biblioref">Reimers and Gurevych 2019</a>; <a href="#ref-wang2020minilm" role="doc-biblioref">Wang et al. 2020</a>)</span>. The normalized vectors go into a FAISS <code>IndexFlatIP</code> index, where the inner product equals cosine similarity <span class="citation" data-cites="johnson2021faiss">(<a href="#ref-johnson2021faiss" role="doc-biblioref">Johnson, Douze, and Jégou 2021</a>)</span>, and the index is saved to S3. A question is embedded the same way and matched against every email in well under a second. Each result carries context from Q1 and Q2: whether the sender or recipients are POIs, the sender’s <strong>network role</strong> from the <code>people</code> table (hub, well connected or typical by PageRank), and the <strong>reply time</strong> from the <code>replies</code> table. <code>show_thread()</code> opens any result’s full thread.</p>
+<div id="fig-search" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-search-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="fig-body">
+<div class="steps5"><div class="line"></div><div class="st"><div class="c">1</div><div class="h">Clean</div><div class="x">Spark cuts quoted replies, forwards and near-empty emails</div></div><div class="st t"><div class="c">2</div><div class="h">Embed</div><div class="x">all-MiniLM-L6-v2 turns each of 226,504 emails into 384 numbers, 64 partitions</div></div><div class="st"><div class="c">3</div><div class="h">Index</div><div class="x">FAISS exact cosine index, saved to S3</div></div><div class="st t"><div class="c">4</div><div class="h">Search</div><div class="x">a plain-English question is embedded the same way and matched in well under a second</div></div><div class="st"><div class="c">5</div><div class="h">Review</div><div class="x">a person reads each hit, its thread and its replies</div></div></div><div class="steps-note"><b>Steps 1–2 run once in Spark.</b> Steps 3–5 answer each question in well under a second.</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-search-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9: The semantic search pipeline. Spark does the heavy steps (clean and embed) once; search itself is fast.
+</figcaption>
+</figure>
+</div>
+<section id="what-plain-questions-found" class="level3" data-number="6.1">
+<h3 data-number="6.1" class="anchored" data-anchor-id="what-plain-questions-found"><span class="header-section-number">6.1</span> What plain questions found</h3>
+<p>These are real results from the notebook. On the web page, pick a question to browse all ten of its results, with the sender’s network role and how fast anyone replied; the results discussed below are marked. Highlighted words are ours.</p>
+<div class="sx" id="sx">
+  <div class="sx-bar"><span class="sx-lbl">Ask</span><div class="sx-q"></div></div>
+  <div class="sx-opts"><label><input type="checkbox" class="sx-feat"> only results discussed in the text</label><span class="sx-count"></span></div>
+  <div class="sx-list"></div>
+</div>
+<script>
+(() => {
+  const Q = [{"q": "moving losses off the books", "poi": false, "marks": ["Raptor", "$710 million", "losses", "Losses"], "items": [{"rank": 1, "s": 0.573, "date": "Nov 22, 2000", "snd": "bryan.seyfried@enron.com", "role": "employee, typical", "poi": "", "to": "Richard Causey", "subj": "Debt Trading Losses", "snip": "We have discovered two positions in the Debt Trading book which were not being marked to market. The current mark of...", "th": 3, "rep": "not tracked", "f": false}, {"rank": 2, "s": 0.548, "date": "Nov 29, 2001", "snd": "cara.semperger@enron.com", "role": "mailbox owner, well connected (top 25%)", "poi": "", "to": "", "subj": "Losses for 12/01/2001", "snip": "This is the smallest sheet in the history of the world I had to over-return losses, please call if this poses a prob...", "th": 1, "rep": "not tracked", "f": false}, {"rank": 3, "s": 0.532, "date": "Jan 29, 2002", "snd": "john.valdes@enron.com", "role": "employee, typical", "poi": "", "to": "", "subj": "RE: Book changes", "snip": "Bill, We really do not need to delete the books. We would like to keep them available for possible future trading. E...", "th": 1, "rep": "no reply within 7 days", "f": false}, {"rank": 4, "s": 0.513, "date": "Dec 13, 2000", "snd": "colleen.sullivan@enron.com", "role": "employee, typical", "poi": "", "to": "", "subj": "Re: Transport", "snip": "John-- I think you're doing the right thing by first getting with Zimin to make sure he agrees and will sign off on ...", "th": 15, "rep": "no reply within 7 days", "f": false}, {"rank": 5, "s": 0.513, "date": "Oct 09, 2001", "snd": "john.swafford@enron.com", "role": "not profiled (external or < 20 sent)", "poi": "", "to": "", "subj": "FW: Raptor unwind tax accounting", "snip": "Facundo: Essie and I will confirm with Donette tomorrow, but for the time being, plan on reversing the $710 million ...", "th": 3, "rep": "14.9 hours", "f": true}, {"rank": 6, "s": 0.512, "date": "Nov 26, 2001", "snd": "kelli.little@enron.com", "role": "not profiled (external or < 20 sent)", "poi": "", "to": "", "subj": "RE: BUG Rebooking", "snip": "Maureen Smith and Ruth Concannon have raised some issues regarding how Brooklyn Union Gas is in the books, specifica...", "th": 3, "rep": "3 min", "f": false}, {"rank": 7, "s": 0.51, "date": "Mar 08, 2001", "snd": "kimat.singla@enron.com", "role": "employee, typical", "poi": "", "to": "", "subj": "Re: TP3", "snip": "Chris, remember we discussed this on Tuesday aftenoon - When we came in Sunday (after physical deals were transfered...", "th": 6, "rep": "2.3 hours", "f": false}, {"rank": 8, "s": 0.51, "date": "Dec 03, 2001", "snd": "m..love@enron.com", "role": "employee, well connected (top 25%)", "poi": "", "to": "", "subj": "books moved to inactive status", "snip": "we at least temporarily halting the calcing of the trading track books. Please make sure the following books (all ri...", "th": 2, "rep": "14.3 hours", "f": false}, {"rank": 9, "s": 0.507, "date": "Oct 19, 2001", "snd": "john.swafford@enron.com", "role": "not profiled (external or < 20 sent)", "poi": "", "to": "", "subj": "Raptor Unwind Losses", "snip": "Michelle: As we discussed, would you please record the following tax entry in TIS: Dr. Cr. Other income $710,594,336...", "th": 4, "rep": "12 min", "f": true}, {"rank": 10, "s": 0.501, "date": "Jan 30, 2002", "snd": "cecilia.cheung@enron.com", "role": "employee, typical", "poi": "", "to": "", "subj": "RE: new script for moving books", "snip": "Deal moves has been completed and retranslated. Cecilia", "th": 10, "rep": "5 min", "f": false}]}, {"q": "shred or delete documents", "poi": false, "marks": ["Document Preservation", "retain", "delete", "destroy"], "items": [{"rank": 1, "s": 0.571, "date": "May 26, 2000", "snd": "sara.shackleton@enron.com", "role": "mailbox owner, hub (top 5% PageRank)", "poi": "", "to": "", "subj": "cleaning out my directory", "snip": "Kaye: Can you print a list of the documents in my folders so that I can eliminate old items? Also, am I still subjec...", "th": 2, "rep": "no reply within 7 days", "f": false}, {"rank": 2, "s": 0.517, "date": "May 30, 2000", "snd": "kaye.ellis@enron.com", "role": "employee, typical", "poi": "", "to": "", "subj": "cleaning out my directory", "snip": "Sara - I can't print out a list of your documents in your folders. I've asked Brenda and the help desk and it can't ...", "th": 2, "rep": "no reply within 7 days", "f": false}, {"rank": 3, "s": 0.509, "date": "Apr 10, 2002", "snd": "jr..legal@enron.com", "role": "employee, typical", "poi": "", "to": "", "subj": "Document Retention", "snip": "As stated in my earlier email, the Company is under an obligation to retain, among other documents identified in the...", "th": 9, "rep": "no reply within 7 days", "f": true}, {"rank": 4, "s": 0.502, "date": "Oct 25, 2001", "snd": "susan.wadle@enron.com", "role": "employee, typical", "poi": "", "to": "", "subj": "(no subject)", "snip": "I have made inquiries about our information stored out on the network and on Outlook as was discussed this morning. ...", "th": 1, "rep": "not tracked", "f": false}, {"rank": 5, "s": 0.498, "date": "Mar 08, 2001", "snd": "tim.belden@enron.com", "role": "POI, hub (top 5% PageRank)", "poi": "Timothy Belden", "to": "", "subj": "Reminder - Document Retention", "snip": "IMPORTANT EPMI POLICY REGARDING HARD COPY DOCUMENTS WHILE LITIGATION IS PENDING This policy is in addition to my pri...", "th": 3, "rep": "no reply within 7 days", "f": false}, {"rank": 6, "s": 0.488, "date": "Nov 06, 2001", "snd": "sean.riordan@enron.com", "role": "not profiled (external or < 20 sent)", "poi": "", "to": "", "subj": "RE: Important Announcement Regarding Document Preservation", "snip": "Please quit replying to all", "th": 24, "rep": "not tracked", "f": false}, {"rank": 7, "s": 0.486, "date": "Oct 26, 2001", "snd": "james.derrick@enron.com", "role": "mailbox owner, hub (top 5% PageRank)", "poi": "", "to": "", "subj": "FW: Important Announcement Regarding Document Preservation", "snip": "Please handle. Thank you. Jim", "th": 24, "rep": "no reply within 7 days", "f": true}, {"rank": 8, "s": 0.484, "date": "Sep 03, 2001", "snd": "john.watson@pdq.net", "role": "not profiled (external or < 20 sent)", "poi": "", "to": "", "subj": "Storage items document", "snip": "Kim - You left this up on the computer, so I wanted to make sure you had a copy before I deleted it. ILY, JW", "th": 1, "rep": "not tracked", "f": false}, {"rank": 9, "s": 0.48, "date": "Nov 02, 2001", "snd": "d..hogan@enron.com", "role": "employee, typical", "poi": "", "to": "", "subj": "Move Information", "snip": "To: Rybarski, Amanda; Moore, Kevin G.; Hogan, Irena D.; Bates, Kimberly; Villarreal, Alexandra; Presas, Jessica; You...", "th": 5, "rep": "not tracked", "f": false}, {"rank": 10, "s": 0.478, "date": "Jan 03, 2001", "snd": "kay.mann@enron.com", "role": "mailbox owner, hub (top 5% PageRank)", "poi": "", "to": "", "subj": "Closing Documents", "snip": "This is a deal that will close soon. Please print and put these in a file folder. There will be other docs coming. T...", "th": 6, "rep": "no reply within 7 days", "f": false}]}, {"q": "worried about the stock price and the company's future", "poi": false, "marks": ["Stock Price", "stock price", "stock"], "items": [{"rank": 1, "s": 0.638, "date": "Nov 07, 2001", "snd": "clara.carrington@enron.com", "role": "not profiled (external or < 20 sent)", "poi": "", "to": "Kenneth Lay", "subj": "Concerns With the Current Stock Price", "snip": "Hi Ken, You have always told us that we can email at any time with comments or questions. Employees are really getti...", "th": 1, "rep": "no reply within 7 days", "f": true}, {"rank": 2, "s": 0.604, "date": "Jan 13, 2002", "snd": "dessauer@investorplace.com", "role": "not profiled (external or < 20 sent)", "poi": "", "to": "", "subj": "Why the pessimists are wrong again...", "snip": "Dear Investor, So far, so good. My early-October projection of Dow 10,000 by Thanksgiving came true a few days early...", "th": 1, "rep": "not tracked", "f": false}, {"rank": 3, "s": 0.598, "date": "Aug 24, 2001", "snd": "j..kean@enron.com", "role": "employee, well connected (top 25%)", "poi": "", "to": "", "subj": "RE: post all employees meeting question", "snip": "I think we are out of the stock price prediction business for now. But, as Ken made clear we are performing better t...", "th": 1, "rep": "no reply within 7 days", "f": true}, {"rank": 4, "s": 0.58, "date": "Mar 01, 2002", "snd": "joe.parks@enron.com", "role": "mailbox owner, well connected (top 25%)", "poi": "", "to": "", "subj": "RE: A PREVIEW OF COMING ATTRACTIONS", "snip": "thoughts on the stock market?", "th": 6, "rep": "no reply within 7 days", "f": false}, {"rank": 5, "s": 0.577, "date": "Dec 19, 2001", "snd": "navellier@investorplace.com", "role": "not profiled (external or < 20 sent)", "poi": "", "to": "", "subj": "For Serious Investors Only...", "snip": "[IMAGE] [IMAGE] [IMAGE] [IMAGE] [IMAGE] [IMAGE] Dear Investor, If there ever was a time you needed a plan, this is i...", "th": 1, "rep": "not tracked", "f": false}, {"rank": 6, "s": 0.571, "date": "Jun 07, 2001", "snd": "wscfeedback@wallstreetcity.com", "role": "not profiled (external or < 20 sent)", "poi": "", "to": "", "subj": "Focus: Earnings Warnings/CPI", "snip": "The Week Ahead For The Week Of June 11th-15th This Week: Focus: Earnings Warnings/CPI 1. Introduction 2. Earnings Re...", "th": 1, "rep": "not tracked", "f": false}, {"rank": 7, "s": 0.568, "date": "Nov 06, 2001", "snd": "matthew.lenhart@enron.com", "role": "mailbox owner, well connected (top 25%)", "poi": "", "to": "", "subj": "RE:", "snip": "the stock is below $10 and the company might go bankrupt.", "th": 1, "rep": "not tracked", "f": false}, {"rank": 8, "s": 0.554, "date": "Nov 20, 2001", "snd": "angusmcka@aol.com", "role": "not profiled (external or < 20 sent)", "poi": "", "to": "", "subj": "(no subject)", "snip": "I just saw the stock price of ene. What do you think is going to happen.", "th": 248, "rep": "not tracked", "f": false}, {"rank": 9, "s": 0.54, "date": "Nov 17, 2001", "snd": "rcknfsu1@agoramail.net", "role": "not profiled (external or < 20 sent)", "poi": "", "to": "", "subj": "Is It Really Time To Buy?", "snip": "BARRON'S says \"It's time to buy stocks... a reliable indicator now says that stocks are a better bargain for long-te...", "th": 1, "rep": "not tracked", "f": false}, {"rank": 10, "s": 0.54, "date": "Nov 07, 2001", "snd": "tori.kuykendall@enron.com", "role": "mailbox owner, typical", "poi": "", "to": "", "subj": "(no subject)", "snip": "how's this for the daily update: \"Today was a very difficult day for us as market uncertainty continued. Recent news...", "th": 1, "rep": "not tracked", "f": false}]}, {"q": "special purpose entities and partnerships to hide debt", "poi": true, "marks": ["Debt Funding", "debt", "partnership"], "items": [{"rank": 1, "s": 0.531, "date": "Nov 21, 2001", "snd": "peter.keohane@enron.com", "role": "employee, well connected (top 25%)", "poi": "", "to": "Raymond Bowen", "subj": "RE: Debt Funding to Enron Corp.", "snip": "Ray, I am not sure how this reasonable and prudent request could in any way be interpreted as a threat, and therefor...", "th": 6, "rep": "no reply within 7 days", "f": true}, {"rank": 2, "s": 0.517, "date": "Nov 21, 2001", "snd": "peter.keohane@enron.com", "role": "employee, well connected (top 25%)", "poi": "", "to": "Raymond Bowen", "subj": "Debt Funding to Enron Corp.", "snip": "Please see attached memo:", "th": 6, "rep": "34 min", "f": false}, {"rank": 3, "s": 0.497, "date": "Nov 21, 2001", "snd": "peter.keohane@enron.com", "role": "employee, well connected (top 25%)", "poi": "", "to": "Raymond Bowen", "subj": "RE: Debt Funding to Enron Corp.", "snip": "John, Rob and I are Directors of Enron Canada Corp. and Enron Canada Power Corp., and as such have independent dutie...", "th": 6, "rep": "no reply within 7 days", "f": false}, {"rank": 4, "s": 0.492, "date": "Dec 05, 2001", "snd": "raymond.bowen@enron.com", "role": "POI, too few emails to profile (< 20 sent)", "poi": "Raymond Bowen", "to": "Raymond Bowen, Wes Colwell", "subj": "New Cash Conrol Process - 2:00 pm Meeting, December 5, 2001 in the 50th floor Board Room", "snip": "Overview Our bankruptcy filing requires a cultural change in the cash management procedures of Enron. Because of our...", "th": 1, "rep": "not tracked", "f": true}, {"rank": 5, "s": 0.487, "date": "Sep 25, 2000", "snd": "david.delainey@enron.com", "role": "POI, well connected (top 25%)", "poi": "David Delainey", "to": "", "subj": "El Paso/ECP", "snip": "Joe, part of this deal is repayment of the sub debt at par and a series of cashflows that we would probably like to ...", "th": 1, "rep": "no reply within 7 days", "f": false}, {"rank": 6, "s": 0.485, "date": "Nov 14, 2001", "snd": "rod.hayslett@enron.com", "role": "mailbox owner, hub (top 5% PageRank)", "poi": "", "to": "Raymond Bowen", "subj": "FW: Notes from Enron", "snip": "The following representations (among others) have been made to various parties in due diligence relative to both the...", "th": 11, "rep": "2 min", "f": false}, {"rank": 7, "s": 0.471, "date": "Nov 30, 2001", "snd": "d..steffes@enron.com", "role": "mailbox owner, hub (top 5% PageRank)", "poi": "", "to": "Timothy Belden", "subj": "RE: deposits", "snip": "Wade - Anywhere that we have Supplier Consolidated Billing Enron put up some form of credit to cover 45+ days of Uti...", "th": 3, "rep": "not tracked", "f": false}, {"rank": 8, "s": 0.47, "date": "Sep 06, 2000", "snd": "sfink@knowledgeu.com", "role": "not profiled (external or < 20 sent)", "poi": "", "to": "Kenneth Lay", "subj": "[Fwd: FW: Private Placement Memorandum]", "snip": "Attached is the private placement memorandum for nCUBE. I will be e-mailing you additional information shortly. I to...", "th": 1, "rep": "not tracked", "f": false}, {"rank": 9, "s": 0.454, "date": "Nov 21, 2001", "snd": "raymond.bowen@enron.com", "role": "POI, too few emails to profile (< 20 sent)", "poi": "Raymond Bowen", "to": "", "subj": "FW: Debt Funding to Enron Corp.", "snip": "Peter, Be assured that I am extremely sensitive to the issues affecting board members in Canada. We also have simila...", "th": 6, "rep": "47 min", "f": false}, {"rank": 10, "s": 0.451, "date": "Nov 29, 2001", "snd": "olalekan.oladeji@enron.com", "role": "not profiled (external or < 20 sent)", "poi": "", "to": "Kenneth Lay", "subj": "Just a suggestion", "snip": "Dear Ken, I am a second year associate with RAC underwriting group. In the past few days, I have been watching fello...", "th": 1, "rep": "no reply within 7 days", "f": false}]}, {"q": "California energy crisis and electricity prices", "poi": false, "marks": ["California", "energy", "electricity", "power"], "items": [{"rank": 1, "s": 0.833, "date": "Jun 08, 2001", "snd": "event@aei.org", "role": "not profiled (external or < 20 sent)", "poi": "", "to": "", "subj": "AEI Conference, June 14, 2001 - What Are the Right Lessons from the California Energy Crisis?", "snip": "This is a post-only mailing. Please do not respond to this message. Click here www.aei.org/inv010614.htm to register...", "th": 1, "rep": "not tracked", "f": false}, {"rank": 2, "s": 0.811, "date": "Dec 11, 2000", "snd": "douglass@arterhadden.com", "role": "not profiled (external or < 20 sent)", "poi": "", "to": "", "subj": "An Editorial from Today's Electricity Daily", "snip": "Commentary: Things Get Even Worse in California Although it hardly seems possible, the California wholesale electric...", "th": 1, "rep": "not tracked", "f": false}, {"rank": 3, "s": 0.797, "date": "Mar 13, 2001", "snd": "ken.skilling@enron.com", "role": "not profiled (external or < 20 sent)", "poi": "", "to": "", "subj": "California Energy Crisis", "snip": "California's power crisis has generated heated debate over the last several months. Unfortunately, this debate has g...", "th": 4, "rep": "no reply within 7 days", "f": false}, {"rank": 4, "s": 0.796, "date": "Dec 12, 2000", "snd": "ann.schmidt@enron.com", "role": "employee, typical", "poi": "", "to": "", "subj": "Enron Mentions", "snip": "Energy Costs Rocket, Handling Consumers Biggest Shock Yet San Diego Union-Tribune, 12/12/00 Colombia's Medellin Util...", "th": 257, "rep": "not tracked", "f": false}, {"rank": 5, "s": 0.788, "date": "Jan 22, 2001", "snd": "kevin.ruscitti@enron.com", "role": "mailbox owner, well connected (top 25%)", "poi": "", "to": "", "subj": "Re: Energy Crisis", "snip": "Mr. B. Lowery, First of all, you sent me a picture with the head cut off. I couldn't even see Kendall. I don't know ...", "th": 2, "rep": "not tracked", "f": false}, {"rank": 6, "s": 0.787, "date": "Mar 13, 2001", "snd": "ken.skilling@enron.com", "role": "not profiled (external or < 20 sent)", "poi": "", "to": "", "subj": "California Energy Crisis", "snip": "California\u0001,s power crisis has generated heated debate over the last several months. Unfortunately, this debate has ...", "th": 4, "rep": "no reply within 7 days", "f": false}, {"rank": 7, "s": 0.782, "date": "Jun 22, 2001", "snd": "miyung.buster@enron.com", "role": "employee, typical", "poi": "", "to": "", "subj": "California Power Struggle", "snip": "Here's a link to an interesting article found in the June issue of New York Magazine. It discusses the likelihood of...", "th": 1, "rep": "not tracked", "f": false}, {"rank": 8, "s": 0.774, "date": "Dec 13, 2000", "snd": "joseph.alamo@enron.com", "role": "employee, typical", "poi": "", "to": "Christopher Calger, Timothy Belden", "subj": "LA Times Article: \"Forecast Brighter but Electricity Price Soars\"", "snip": "Forecast Brighter but Electricity Price Soars Utility: Northwest sends more power to California, but disruption from...", "th": 1, "rep": "not tracked", "f": false}, {"rank": 9, "s": 0.756, "date": "Jul 10, 2001", "snd": "karen.denne@enron.com", "role": "employee, well connected (top 25%)", "poi": "", "to": "David Delainey, Jeffrey Skilling, Kenneth Lay, Mark Koenig, Paula Rieker", "subj": "LA Times Article", "snip": "This is the Los Angeles Times article Mark has been working on... California; Metro Desk Electricity Cost Data Sprea...", "th": 8, "rep": "not tracked", "f": false}, {"rank": 10, "s": 0.75, "date": "Jun 28, 2001", "snd": "karen.denne@enron.com", "role": "employee, well connected (top 25%)", "poi": "", "to": "", "subj": "Direct access article", "snip": "We're still getting traction from Skilling's remarks last week! State energy crisis may imperil future of deregulati...", "th": 1, "rep": "no reply within 7 days", "f": false}]}];
+  const root = document.getElementById('sx'), qs = root.querySelector('.sx-q'), list = root.querySelector('.sx-list'),
+        feat = root.querySelector('.sx-feat'), cnt = root.querySelector('.sx-count');
+  let cur = 0;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+  const mark = (s, ws) => { let t = esc(s); ws.forEach(w => { t = t.split(esc(w)).join('<mark>' + esc(w) + '</mark>'); }); return t; };
+  const draw = () => {
+    const q = Q[cur], items = q.items.filter(i => !feat.checked || i.f);
+    qs.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === cur));
+    cnt.textContent = items.length + ' of ' + q.items.length + ' results' + (q.poi ? ' · POI senders only' : '');
+    list.innerHTML = items.map(i => `<div class="sr${i.f ? ' f' : ''}">
+      <div class="sr-top"><span class="sr-rank">#${i.rank}</span>
+        <span class="sr-sim"><i style="width:${Math.max(0, (i.s - .3) / .4 * 100)}%"></i></span><span class="sr-s">similarity ${i.s.toFixed(2)}</span>
+        ${i.f ? '<span class="sr-feat">discussed below</span>' : ''}<span class="sr-date">${i.date}</span></div>
+      <div class="sr-subj">${mark(i.subj, q.marks)}</div>
+      <div class="sr-snip">${mark(i.snip, q.marks)}</div>
+      <div class="sr-meta"><span>${esc(i.snd)}</span><span class="chip">${esc(i.role)}</span>
+        ${i.to ? `<span class="chip poi">to POI: ${esc(i.to)}</span>` : ''}
+        <span>thread of ${i.th}</span>${i.rep && i.rep !== 'not tracked' ? `<span>first reply: ${esc(i.rep)}</span>` : ''}</div>
+    </div>`).join('') || '<div class="sr-none">No results discussed in the text for this question.</div>';
+  };
+  Q.forEach((q, i) => { const b = document.createElement('button'); b.textContent = '“' + q.q + '”' + (q.poi ? ' · POIs' : ''); b.onclick = () => { cur = i; draw(); }; qs.appendChild(b); });
+  feat.onchange = draw; draw();
+})();
+</script>
+<p>The first query never mentions Raptor, yet it surfaces the October 9 and October 19 emails that book the reversal of $710 million in Raptor-related income, a week before and three days after the loss disclosure. Asking about shredding finds Enron’s own document-preservation notices from late October 2001, when Andersen’s shredding was under way. Asking about the stock finds an employee writing directly to Kenneth Lay on November 7. Restricting results to POIs finds a November 2001 exchange with Raymond Bowen about debt funding to Enron Corp.</p>
+<p>Search is not magic. Ranks matter: the two Raptor emails are fifth and ninth for their query, behind older messages about trading-book losses. Mailing lists and newsletters score high on broad topics (the top hits for “California energy crisis” are an AEI conference announcement and an industry newsletter). And every result still has to be read by a person.</p>
+<div class="callout callout-style-simple callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+What the words show
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Meaning beats keywords.</strong> Plain questions surface the Raptor unwind entries, the document-preservation notices, and an employee’s direct appeal to Kenneth Lay, none of which use the query’s words.</li>
+<li><strong>Context makes results usable.</strong> Network role and reply time, carried over from Q1 and Q2, show who an email came from and whether anyone answered.</li>
+<li><strong>A person still decides.</strong> The right email is often in the top 10, not at #1.</li>
+</ul>
+</div>
+</div>
+</section>
+</section>
+<section id="discussion" class="level2" data-number="7">
+<h2 data-number="7" class="anchored" data-anchor-id="discussion"><span class="header-section-number">7</span> Discussion</h2>
+<p>The three questions fit together. Q1 shows <strong>when</strong>: October 2001, the month of the loss disclosure, is when the company’s communication changed most. Email peaked, spread across more people, became more two-way, and got answered faster, while centrality concentrated in a few executives. Q2 shows <strong>who</strong>: the people later charged sat at the center of that network, but their writing did not give them away, and a model trained on behavior could not reliably pick them out. Q3 shows <strong>what</strong>: the substance was in the words, and searching by meaning makes the key documents findable in seconds.</p>
+<div class="qa-grid">
+  <div><div class="tag">When</div><div class="num">Oct 2001</div><div class="sub">19,377 staff emails · reply rate 10% → 17%</div>
+    <div class="big">Email peaked in October 2001, spread across more people, and got answered faster.</div></div>
+  <div><div class="tag">Who</div><div class="num">2 of 11</div><div class="sub">POIs in the model's top picks</div>
+    <div class="big">The people charged sat at the center, but wrote like everyone else.</div></div>
+  <div><div class="tag">What</div><div class="num">&lt; 1 s</div><div class="sub">per plain-English question, 226,504 emails</div>
+    <div class="big">The key emails are findable in seconds, by meaning.</div></div>
+</div>
+<p>The practical lesson is a division of labor. Aggregate patterns, such as reply rates, centrality and timing, show <em>where</em> to look and <em>when</em>. Semantic search shows <em>what</em> happened. People still have to decide who is responsible.</p>
+</section>
+<section id="limitations" class="level2" data-number="8">
+<h2 data-number="8" class="anchored" data-anchor-id="limitations"><span class="header-section-number">8</span> Limitations</h2>
+<ul>
+<li><strong>Behavior, not intent.</strong> Every measure here describes how people communicated. None measures guilt, and the classifier results show why behavior alone should never be used to accuse anyone.</li>
+<li><strong>Coverage.</strong> The corpus is 150 mailboxes chosen by investigators, not the whole company. People outside those mailboxes appear only when they wrote to or received email from someone inside, and a reply is visible only when one side’s mailbox is in the corpus.</li>
+<li><strong>Few POIs.</strong> Only 11 of the 28 POIs sent 20 or more emails, so Q2’s comparisons have little statistical power, and personal alias addresses are merged only for POIs.</li>
+<li><strong>Timestamps.</strong> Emails from before mid-2001 were stored with a shifted clock, so all after-hours and weekend measures use exact timestamps only, and monthly trends for them start in April 2001.</li>
+<li><strong>The thin tail.</strong> The archive thins quickly after the bankruptcy; months from early 2002 rest on far fewer people.</li>
+<li><strong>Scale of the cluster runs.</strong> As described in the architecture section, only the Q1 pair-ranking job ran on the multi-node cluster; the other jobs ran Spark on one machine.</li>
+</ul>
+</section>
+<section id="future-work" class="level2" data-number="9">
+<h2 data-number="9" class="anchored" data-anchor-id="future-work"><span class="header-section-number">9</span> Future work</h2>
+<ul>
+<li><strong>Run every job on the full cluster</strong> with both workers registered, and compare runtimes with the single-machine runs.</li>
+<li><strong>Treat the archive as a stream.</strong> In a live company, new email would arrive continuously in an operational (OLTP) mail database. The same design extends naturally: change-data capture lands new messages in the S3 lake, Spark Structured Streaming deduplicates them and appends to the <code>messages</code> table, monthly network and workload metrics update incrementally, and new emails are embedded and added to the FAISS index without rebuilding it.</li>
+<li><strong>An interactive network view</strong> that animates the monthly network around each event, and a standalone search app.</li>
+<li><strong>Merge personal alias addresses for everyone</strong> (e.g., <code>lavorato@</code> and <code>john.lavorato@</code>), not only for POIs.</li>
+</ul>
+</section>
+<section id="data-and-code-availability" class="level2" data-number="10">
+<h2 data-number="10" class="anchored" data-anchor-id="data-and-code-availability"><span class="header-section-number">10</span> Data and code availability</h2>
+<p>All code is in the project’s <a href="https://github.com/no252-gu/dsan6000-enron-final-project">GitHub repository</a>. The raw corpus is public <span class="citation" data-cites="cohen2015enron">(<a href="#ref-cohen2015enron" role="doc-biblioref">Cohen 2015</a>)</span>. Run order: <code>ingest_enron.py</code> → <code>enron_eda.ipynb</code> → <code>embed_emails.py</code> → <code>enron_poi.ipynb</code> → <code>enron_network_monthly.ipynb</code> → <code>semantic_search.ipynb</code>, on an EC2 instance with S3 access, Java 17+, and the packages in <code>requirements.txt</code>. This report is in <code>report/</code>: <code>report/scripts/extract_data.py</code> reads the result tables from the executed notebooks, <code>report/scripts/make_figures.py</code> draws every figure, and <code>quarto render report</code> builds the web page and the PDF.</p>
+<p><strong>Contributions.</strong> Hillary Metcheka led Q1 (communication network and workload). Noelle Martell led Q2 (Persons of Interest). Nkemdibe Okweye led Q3 (semantic search).</p>
+</section>
+<section id="references" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="ref-benjamini1995fdr" class="csl-entry" role="listitem">
+Benjamini, Yoav, and Yosef Hochberg. 1995. <span>“Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing.”</span> <em>Journal of the Royal Statistical Society: Series B (Methodological)</em> 57 (1): 289–300.
+</div>
+<div id="ref-blondel2008louvain" class="csl-entry" role="listitem">
+Blondel, Vincent D., Jean-Loup Guillaume, Renaud Lambiotte, and Etienne Lefebvre. 2008. <span>“Fast Unfolding of Communities in Large Networks.”</span> <em>Journal of Statistical Mechanics: Theory and Experiment</em> 2008 (10): P10008.
+</div>
+<div id="ref-cohen2015enron" class="csl-entry" role="listitem">
+Cohen, William W. 2015. <span>“Enron Email Dataset.”</span> Carnegie Mellon University. <a href="https://www.cs.cmu.edu/~enron/">https://www.cs.cmu.edu/~enron/</a>.
+</div>
+<div id="ref-healy2003fall" class="csl-entry" role="listitem">
+Healy, Paul M., and Krishna G. Palepu. 2003. <span>“The Fall of <span>Enron</span>.”</span> <em>Journal of Economic Perspectives</em> 17 (2): 3–26.
+</div>
+<div id="ref-hutto2014vader" class="csl-entry" role="listitem">
+Hutto, C. J., and Eric Gilbert. 2014. <span>“<span>VADER</span>: A Parsimonious Rule-Based Model for Sentiment Analysis of Social Media Text.”</span> In <em>Proceedings of the Eighth International AAAI Conference on Weblogs and Social Media</em>.
+</div>
+<div id="ref-johnson2021faiss" class="csl-entry" role="listitem">
+Johnson, Jeff, Matthijs Douze, and Hervé Jégou. 2021. <span>“Billion-Scale Similarity Search with <span>GPUs</span>.”</span> <em>IEEE Transactions on Big Data</em> 7 (3): 535–47.
+</div>
+<div id="ref-klimt2004enron" class="csl-entry" role="listitem">
+Klimt, Bryan, and Yiming Yang. 2004. <span>“The <span>Enron</span> Corpus: A New Dataset for Email Classification Research.”</span> In <em>Machine Learning: ECML 2004</em>, 3201:217–26. Lecture Notes in Computer Science. Springer.
+</div>
+<div id="ref-page1999pagerank" class="csl-entry" role="listitem">
+Page, Lawrence, Sergey Brin, Rajeev Motwani, and Terry Winograd. 1999. <span>“The <span>PageRank</span> Citation Ranking: Bringing Order to the Web.”</span> Stanford InfoLab.
+</div>
+<div id="ref-powers2002report" class="csl-entry" role="listitem">
+Powers, William C., Raymond S. Troubh, and Herbert S. Winokur. 2002. <span>“Report of Investigation by the Special Investigative Committee of the Board of Directors of <span>Enron</span> Corp.”</span> Enron Corp.
+</div>
+<div id="ref-reimers2019sbert" class="csl-entry" role="listitem">
+Reimers, Nils, and Iryna Gurevych. 2019. <span>“Sentence-<span>BERT</span>: Sentence Embeddings Using <span>Siamese</span> <span>BERT</span>-Networks.”</span> In <em>Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)</em>, 3982–92.
+</div>
+<div id="ref-shetty2004enron" class="csl-entry" role="listitem">
+Shetty, Jitesh, and Jafar Adibi. 2004. <span>“The <span>Enron</span> Email Dataset: Database Schema and Brief Statistical Report.”</span> Information Sciences Institute, University of Southern California.
+</div>
+<div id="ref-wang2020minilm" class="csl-entry" role="listitem">
+Wang, Wenhui, Furu Wei, Li Dong, Hangbo Bao, Nan Yang, and Ming Zhou. 2020. <span>“<span>MiniLM</span>: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers.”</span> In <em>Advances in Neural Information Processing Systems</em>. Vol. 33.
+</div>
+<div id="ref-zaharia2016spark" class="csl-entry" role="listitem">
+Zaharia, Matei, Reynold S. Xin, Patrick Wendell, Tathagata Das, Michael Armbrust, Ankur Dave, Xiangrui Meng, et al. 2016. <span>“Apache <span>Spark</span>: A Unified Engine for Big Data Processing.”</span> <em>Communications of the ACM</em> 59 (11): 56–65.
+</div>
+</div>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
