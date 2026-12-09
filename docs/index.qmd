@@ -49,7 +49,7 @@ One rule holds throughout: **we describe behavior, not guilt.** Email shows how 
 
 [The corpus]{.kicker .neutral}
 
-The corpus is the May 2015 release distributed by Carnegie Mellon University [@cohen2015enron]: 517,401 raw email files from the mailboxes of 150 Enron employees, most of them senior, whose accounts were collected during the federal investigation [@klimt2004enron; @shetty2004enron]. Each file is a plain-text message with a header block (sender, recipients, date, subject) and a body. Alongside it we use a list of the 28 **Persons of Interest (POIs)**, people named in the Enron investigation: some were charged, others settled or testified in exchange for immunity. The list includes each person's known email addresses and the outcome of their case.
+The corpus is the May 2015 release distributed by Carnegie Mellon University [@cohen2015enron]: 517,401 raw email files from the mailboxes of 150 Enron employees, most of them senior, whose accounts were collected during the federal investigation [@klimt2004enron; @shetty2004enron]. Each file is a plain-text message with a header block (sender, recipients, date, subject) and a body. Alongside it we use a list of the 28 **Persons of Interest (POIs)**, people charged in connection with Enron's collapse: 24 were convicted and 4 were not. The list includes each person's known email addresses and the outcome of their case.
 
 The data is messy in ways that matter. Just over half of the raw files (262,231, or 51%) were duplicate copies of the same message: one email sits in the sender's *sent* folder and in every recipient's inbox. Some timestamps are impossible (the raw range runs from 1979 to 2044), and emails written before Enron moved to Outlook in mid-2001 were stored with a shifted clock. @tbl-quality summarizes the cleaned table.
 
@@ -251,7 +251,7 @@ The 15 people the logistic-regression model ranks as most POI-like. POIs are nam
 ::: {.callout-note appearance="simple" icon="false"}
 ## Who sat at the center
 
-- **POIs were hubs.** They heard from a median of 195 people, held more PageRank, and received more email than other mailbox owners and other employees.
+- **POIs were hubs.** They heard from a median of 195 people, more than other mailbox owners (131) or other employees (56), and held more PageRank and received more email than other employees.
 - **They answered less and worked later.** A 4% reply rate, 95% of their own emails unanswered, and 22% of weekday email sent after hours.
 - **They wrote like everyone else.** No significant difference in sentiment, hedging, secrecy or negativity.
 - **Behavior shows role, not guilt.** The best model flags 2 of 11 POIs; its other top picks are senior colleagues.
@@ -296,7 +296,7 @@ Search is not magic. Ranks matter: the two Raptor emails are fifth and ninth for
 ::: {.callout-note appearance="simple" icon="false"}
 ## What the words show
 
-- **Meaning beats keywords.** Plain questions surface the Raptor unwind entries, the document-preservation notices, and an employee's direct appeal to Kenneth Lay, none of which use the query's words.
+- **Meaning beats keywords.** Plain questions surface the Raptor unwind entries, the document-preservation notices, and an employee's direct appeal to Kenneth Lay, most of which don't use the query's words.
 - **Context makes results usable.** Network role and reply time, carried over from Q1 and Q2, show who an email came from and whether anyone answered.
 - **A person still decides.** The right email is often in the top 10, not at #1.
 :::

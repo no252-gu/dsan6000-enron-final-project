@@ -320,7 +320,7 @@ window.Quarto = {
 <section id="data" class="level2" data-number="2">
 <h2 data-number="2" class="anchored" data-anchor-id="data"><span class="header-section-number">2</span> Data</h2>
 <p><span class="kicker neutral">The corpus</span></p>
-<p>The corpus is the May 2015 release distributed by Carnegie Mellon University <span class="citation" data-cites="cohen2015enron">(<a href="#ref-cohen2015enron" role="doc-biblioref">Cohen 2015</a>)</span>: 517,401 raw email files from the mailboxes of 150 Enron employees, most of them senior, whose accounts were collected during the federal investigation <span class="citation" data-cites="klimt2004enron shetty2004enron">(<a href="#ref-klimt2004enron" role="doc-biblioref">Klimt and Yang 2004</a>; <a href="#ref-shetty2004enron" role="doc-biblioref">Shetty and Adibi 2004</a>)</span>. Each file is a plain-text message with a header block (sender, recipients, date, subject) and a body. Alongside it we use a list of the 28 <strong>Persons of Interest (POIs)</strong>, people named in the Enron investigation: some were charged, others settled or testified in exchange for immunity. The list includes each person’s known email addresses and the outcome of their case.</p>
+<p>The corpus is the May 2015 release distributed by Carnegie Mellon University <span class="citation" data-cites="cohen2015enron">(<a href="#ref-cohen2015enron" role="doc-biblioref">Cohen 2015</a>)</span>: 517,401 raw email files from the mailboxes of 150 Enron employees, most of them senior, whose accounts were collected during the federal investigation <span class="citation" data-cites="klimt2004enron shetty2004enron">(<a href="#ref-klimt2004enron" role="doc-biblioref">Klimt and Yang 2004</a>; <a href="#ref-shetty2004enron" role="doc-biblioref">Shetty and Adibi 2004</a>)</span>. Each file is a plain-text message with a header block (sender, recipients, date, subject) and a body. Alongside it we use a list of the 28 <strong>Persons of Interest (POIs)</strong>, people charged in connection with Enron’s collapse: 24 were convicted and 4 were not. The list includes each person’s known email addresses and the outcome of their case.</p>
 <p>The data is messy in ways that matter. Just over half of the raw files (262,231, or 51%) were duplicate copies of the same message: one email sits in the sender’s <em>sent</em> folder and in every recipient’s inbox. Some timestamps are impossible (the raw range runs from 1979 to 2044), and emails written before Enron moved to Outlook in mid-2001 were stored with a shifted clock. <a href="#tbl-quality" class="quarto-xref">Table&nbsp;1</a> summarizes the cleaned table.</p>
 <div class="funnel">
   <div class="fr"><div class="fb" style="--w:100%"><b>517,401</b></div><div class="fl"><b>raw email files</b><span>streamed into the S3 data lake</span></div></div>
@@ -712,7 +712,7 @@ Who sat at the center
 </div>
 <div class="callout-body-container callout-body">
 <ul>
-<li><strong>POIs were hubs.</strong> They heard from a median of 195 people, held more PageRank, and received more email than other mailbox owners and other employees.</li>
+<li><strong>POIs were hubs.</strong> They heard from a median of 195 people, more than other mailbox owners (131) or other employees (56), and held more PageRank and received more email than other employees.</li>
 <li><strong>They answered less and worked later.</strong> A 4% reply rate, 95% of their own emails unanswered, and 22% of weekday email sent after hours.</li>
 <li><strong>They wrote like everyone else.</strong> No significant difference in sentiment, hedging, secrecy or negativity.</li>
 <li><strong>Behavior shows role, not guilt.</strong> The best model flags 2 of 11 POIs; its other top picks are senior colleagues.</li>
@@ -788,7 +788,7 @@ What the words show
 </div>
 <div class="callout-body-container callout-body">
 <ul>
-<li><strong>Meaning beats keywords.</strong> Plain questions surface the Raptor unwind entries, the document-preservation notices, and an employee’s direct appeal to Kenneth Lay, none of which use the query’s words.</li>
+<li><strong>Meaning beats keywords.</strong> Plain questions surface the Raptor unwind entries, the document-preservation notices, and an employee’s direct appeal to Kenneth Lay, most of which don’t use the query’s words.</li>
 <li><strong>Context makes results usable.</strong> Network role and reply time, carried over from Q1 and Q2, show who an email came from and whether anyone answered.</li>
 <li><strong>A person still decides.</strong> The right email is often in the top 10, not at #1.</li>
 </ul>
