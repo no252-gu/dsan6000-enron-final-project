@@ -30,7 +30,7 @@ We use the Enron Email Corpus (517,401 raw emails from 150 mailboxes) to study h
 | `report/` | Final report source (Quarto manuscript): `index.qmd`, data extracts, and the scripts that build its figures |
 | `docs/` | Rendered final report (web page and `index.pdf`), served by GitHub Pages |
 | `presentation/` | Final presentation deck (`Enron_When_Who_What.pptx`) |
-| `reports/` | Spark progress report (`spark_report.qmd`, rendered PDF) and its chart |
+| `progress_report/` | Spark progress report (`spark_report.qmd`, rendered PDF) and its chart |
 | `requirements.txt` | Python packages for everything above |
 
 ## Data Pipeline
