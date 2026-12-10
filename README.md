@@ -29,7 +29,7 @@ We use the Enron Email Corpus (517,401 raw emails from 150 mailboxes) to study h
 | `figures/` | Charts exported from the Q1 and Q2 notebooks for the presentation |
 | `report/` | Final report source (Quarto manuscript): `index.qmd`, data extracts, and the scripts that build its figures |
 | `docs/` | Rendered final report (web page and `index.pdf`), served by GitHub Pages |
-| `presentation/` | Final presentation deck (`Enron_When_Who_What.pptx`) |
+| `presentation/` | Final presentation deck (`Enron_When_Who_What.pptx`, PDF copy `Enron_When_Who_What.pdf`) |
 | `progress_report/` | Spark progress report (`spark_report.qmd`, rendered PDF) and its chart |
 | `requirements.txt` | Python packages for everything above |
 
