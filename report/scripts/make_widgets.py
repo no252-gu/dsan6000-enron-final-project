@@ -357,6 +357,7 @@ write("header", f"""
         <div><span>Authors</span>Noelle Martell · Nkemdibe Okweye · Hillary Metcheka</div>
         <div><span>Affiliation</span>Georgetown University, Data Science and Analytics</div>
         <div><span>Published</span>{_date}</div>
+        <div><span>Other formats</span><a href="index.pdf">PDF</a></div>
       </div>
       <div class="hx-btns"><a class="b1" href="index.pdf">Read the PDF</a><a class="b2" href="https://github.com/no252-gu/dsan6000-enron-final-project">Code on GitHub</a></div>
     </div>

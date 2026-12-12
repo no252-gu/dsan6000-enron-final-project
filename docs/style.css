@@ -287,3 +287,4 @@ figure img[src$=".svg"] { width: 100%; height: auto; }
 .abs-card p { font-size: 1rem; line-height: 1.65; margin: .5rem 0 0; }
 .abs-card p.abs-lead { font-family: var(--display); font-size: 1.22rem; line-height: 1.4; font-weight: 600; color: var(--navy); }
 .abs-kw { font-family: var(--sans); font-size: .78rem; color: var(--muted); margin-top: .9rem; padding-top: .7rem; border-top: 1px solid var(--rule); }
+.hx-meta a { color: var(--blue); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; } .hx-meta a:hover { color: var(--teal); }
