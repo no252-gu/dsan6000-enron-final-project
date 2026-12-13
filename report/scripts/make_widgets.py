@@ -86,7 +86,7 @@ TL = [
          x="Enron discloses that the SEC has opened an inquiry into its partnerships, and Arthur Andersen, Enron's auditor, starts destroying Enron documents.",
          e="Q3's search for “shred or delete documents” finds Enron's own document-preservation notices from these weeks."),
     dict(d="2001-11-08", date="Nov 8", t="Restatement", key=False,
-         x="Enron restates four years of earnings, removing about $586 million of profit.", e="Email stays near its October peak."),
+         x="Enron restates four years of earnings, removing about $586 million of profit.", e="Email stays high in November, though below its October peak."),
     dict(d="2001-11-28", date="Nov 28", t="Dynegy deal collapses", key=False,
          x="Dynegy walks away from its rescue merger; Enron's credit rating falls to junk.", e="Four days before the filing."),
     dict(d="2001-12-02", date="Dec 2", t="Bankruptcy", key=True,

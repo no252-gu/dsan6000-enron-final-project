@@ -227,51 +227,49 @@ own emails}
 \begin{document}
 \maketitle
 \begin{abstract}
-In 2001, Enron went from one of America's largest companies to
-bankruptcy in under four months, and left behind one of the few large,
-real corporate email archives available for research. We use the Enron
-Email Corpus (517,401 raw files from 150 mailboxes) to ask three
-questions, each zooming in further. \textbf{When} did the company's
-communication change? \textbf{Who} sat at the center, and did the 28
-persons of interest (POIs) write differently? \textbf{What} were people
-saying, and can the emails that mattered be found by meaning rather than
-keywords? A pipeline on AWS streams the raw corpus into an S3 data lake
-and deduplicates it into 255,170 unique emails. Apache Spark then builds
-a monthly network, a table of 199,698 email--recipient pairs with reply
-times, per-person profiles, and 384-dimensional embeddings for 226,504
-emails, searched with a FAISS index. We find that after Enron disclosed
-a \$618 million loss on October 16, 2001, the share of emails answered
-rose from 10\% to 17\% and the median reply time halved, while email
-spread across far more pairs. After the bankruptcy, weekend email
-doubled. The POIs were hubs, hearing from a median of 195 people, but
-their language was indistinguishable from everyone else's, and a
-classifier built on email behavior flagged only 2 of 11. Semantic
-search, by contrast, surfaced the Raptor unwind entries and the
-document-preservation notices from plain-English questions. Patterns
-show where to look; reading the emails shows what happened.
+Enron went from one of America's largest companies to bankruptcy in
+under four months, and left behind one of the few large archives of real
+corporate email. We use the Enron Email Corpus (517,401 raw files from
+150 mailboxes) to ask three questions about the collapse. \textbf{When}
+did the company's communication change? \textbf{Who} sat at the center,
+and did the 28 persons of interest (POIs) email differently from
+everyone else? \textbf{What} were people saying, and can the emails that
+mattered be found by meaning rather than keywords? A pipeline on AWS
+streams the corpus into an S3 data lake and removes duplicates, leaving
+255,170 unique emails. Apache Spark then builds a monthly network, a
+table of 199,698 email--recipient pairs with reply times, profiles of
+1,103 people, and 384-dimensional embeddings for 226,504 emails,
+searched with a FAISS index. After Enron disclosed a \$618 million loss
+on October 16, 2001, the share of emails answered rose from 10\% to 17\%
+and the median reply time fell by about half. After the bankruptcy, the
+weekend share of email doubled. The typical POI heard from 195 people,
+more than either comparison group, but we found no significant
+difference in their language, and our best classifier placed only 2 of
+11 POIs in its top 11. Semantic search found the Raptor unwind entries
+and the document-preservation notices from plain-English questions.
 \end{abstract}
 
-
-\noindent\textbf{At a glance.} 517,401 raw email files $\rightarrow$ 255,170 unique emails after deduplication $\rightarrow$ 226,504 emails embedded for semantic search $\rightarrow$ three questions: the company (when), the people (who), and the words (what).
 
 \section{Introduction}\label{introduction}
 
 {The story}
 
-Enron's collapse is usually told through its accounting: the special
-purpose entities that kept debt off the balance sheet, the restatements,
-the auditor that shredded documents (Healy and Palepu 2003; Powers,
-Troubh, and Winokur 2002). But a company is also a communication system.
-Thousands of people wrote to each other every day as the crisis
-unfolded, and because federal investigators collected their mailboxes,
-those messages became public. The resulting corpus (Klimt and Yang 2004;
-Cohen 2015) is one of the few large archives of real workplace email,
-and it lets us watch a company fall apart from the inside.
+On November 6, 2001, an Enron employee wrote in an email that ``the
+stock is below \$10 and the company might go bankrupt.'' The next day,
+another wrote directly to Kenneth Lay, the chairman, about the stock
+price. Less than four weeks later, the company filed for bankruptcy.
 
-When a company falls apart, three questions come first: \emph{when} did
-things change, \emph{who} was at the center, and \emph{what} were people
-saying? We built one project around each, and each zooms in closer than
-the last.
+Enron is usually told as an accounting story: the special purpose
+entities that kept debt off the balance sheet, the restatements, the
+auditor that shredded documents (Healy and Palepu 2003; Powers, Troubh,
+and Winokur 2002). But a company is also thousands of people writing to
+each other, and at Enron they kept writing as it came apart. Federal
+investigators collected their mailboxes, and the messages became public.
+The resulting corpus (Klimt and Yang 2004; Cohen 2015) is one of the few
+large archives of real workplace email, and it lets us watch the
+collapse from the inside.
+
+We ask three questions, each zooming in closer than the last.
 
 \begin{itemize}
 \item \textbf{Q1 · When (the company).} How did the communication network and workload change as Enron fell apart? Monthly network metrics, workload, and before/after tests around three events.
@@ -296,6 +294,20 @@ One rule holds throughout: \textbf{we describe behavior, not guilt.}
 Email shows how people communicated, not why, and nothing here measures
 intent.
 
+\subsection{What earlier work found}\label{what-earlier-work-found}
+
+Researchers have studied this archive for two decades. On the network,
+Diesner, Frantz, and Carley (2005) found that during the crisis
+employees wrote to a wider range of contacts and that messages bypassed
+formal chains of command. On people, Rowe et al. (2007) used email
+patterns alone to infer who ranked where in the company. On language,
+Keila and Skillicorn (2005) scored Enron emails against a model of
+deceptive writing and found that the highest-ranked messages included
+deceptive ones, alongside other signs of dysfunction. We bring the three
+threads together on one deduplicated table, add reply behavior, and
+replace word counts with search by meaning. We return to each of these
+studies where our results meet theirs.
+
 \section{Data}\label{data}
 
 {The corpus}
@@ -306,10 +318,18 @@ University (Cohen 2015): 517,401 raw email files from the mailboxes of
 during the federal investigation (Klimt and Yang 2004; Shetty and Adibi
 2004). Each file is a plain-text message with a header block (sender,
 recipients, date, subject) and a body. Alongside it we use a list of the
-28 \textbf{Persons of Interest (POIs)}, people charged in connection
-with Enron's collapse: 24 were convicted and 4 were not. The list
-includes each person's known email addresses and the outcome of their
-case.
+28 \textbf{Persons of Interest (POIs)}, people tied to the federal
+investigations. Most were criminally charged; others
+\href{https://www.sec.gov/litigation/litreleases/lr19063.htm}{settled
+civil charges with the SEC} or
+\href{https://money.cnn.com/2006/03/14/news/newsmakers/enron_loehr/index.htm}{testified
+under an immunity deal}. The list includes each person's known email
+addresses and an outcome label: 23 are marked convicted and 5 not
+convicted. We use those labels only for display, not in any analysis,
+and they are approximate: at least one person marked convicted (Raymond
+Bowen) settled a civil case, and some convictions, including
+\href{https://www.npr.org/2006/10/17/6286420/judge-vacates-rulings-against-enrons-lay}{Kenneth
+Lay's}, were later vacated.
 
 The data is messy in ways that matter. Just over half of the raw files
 (262,231, or 51\%) were duplicate copies of the same message: one email
@@ -464,11 +484,12 @@ unchanged on the full cluster.
 
 {Zoom level 1 · the company}
 
-From far away, Enron's email is one network: people are nodes, and each
-email from one person to another is a tie. Spark builds that network
-month by month from the \texttt{messages} and \texttt{replies} tables
-(\texttt{enron\_network.ipynb}, \texttt{enron\_network\_monthly.ipynb}).
-Each monthly edge is weighted by volume and reply speed,
+At the level of the whole company, Enron's email is a network: people
+are nodes, and each email from one person to another is a tie. Spark
+builds that network month by month from the \texttt{messages} and
+\texttt{replies} tables (\texttt{enron\_network.ipynb},
+\texttt{enron\_network\_monthly.ipynb}). Each monthly edge is weighted
+by volume and reply speed,
 \(w = n_{\text{emails}} \times (1 + e^{-\tilde{h}/24})\), where
 \(\tilde{h}\) is the median reply time in hours. For each month with 500
 or more internal emails we compute PageRank (Page et al. 1999), sampled
@@ -480,11 +501,11 @@ shares) and Mann-Whitney tests (for reply times).
 \subsection{Email peaked when the losses went
 public}\label{email-peaked-when-the-losses-went-public}
 
-Volume tells the first part of the story (Figure~\ref{fig-volume}).
-Email from staff ran at 6,000--12,000 messages a month through mid-2001,
-then jumped to 19,377 in October, the month of the loss disclosure, and
-stayed high in November. After the bankruptcy it fell away as people
-left and the archive thinned.
+From February through September 2001, staff sent between roughly 5,600
+and 11,700 emails a month (Figure~\ref{fig-volume}). In October, the
+month of the loss disclosure, they sent 19,377. Volume was still high in
+November and then fell after the bankruptcy, partly because people left
+and partly because the archive itself thins out.
 
 \begin{figure}[H]
 
@@ -504,17 +525,17 @@ bankruptcy filing; October, the peak, is highlighted.}
 \subsection{Activity spread out while importance
 concentrated}\label{activity-spread-out-while-importance-concentrated}
 
-The crisis changed the \emph{shape} of the network as well as its size
-(Figure~\ref{fig-network}). In October 2001 more people were active than
-in any other month (7,069), and the ten busiest sender--recipient pairs
-carried only 0.82\% of internal email connections, down from 2.85\% in
-July: activity spread across far more pairs. At the same time, the
-network became more \textbf{two-way} (reciprocity rose from about 11\%
-of ties to 20\%) and more \textbf{centralized}: the top 1\% of people
-held 17--19\% of all PageRank in October and November, up from 11\%,
-with Kenneth Lay, Greg Whalley and John Lavorato among the most central.
-More people were writing, but more of what they wrote flowed through a
-few hubs, and more of it got an answer.
+October also looks different in who was writing to whom
+(Figure~\ref{fig-network}). That month 7,069 people were active, more
+than in any other, and the ten busiest sender--recipient pairs carried
+only 0.82\% of internal email connections, down from 2.85\% in July.
+Reciprocity rose from about 11\% of ties in July to 20\%, which means a
+larger share of relationships ran in both directions. At the same time,
+the top 1\% of people held 17--19\% of all PageRank in October and
+November, up from 11\% over the summer, with Kenneth Lay, Greg Whalley
+and John Lavorato among the most central. So although email was spread
+over many more pairs of people, a small group became more central to the
+network than it had been before the crisis.
 
 \begin{figure}[H]
 
@@ -534,12 +555,12 @@ that run both ways. Bottom: the share of all PageRank held by the top
 \subsection{People answered more, and
 faster}\label{people-answered-more-and-faster}
 
-Workload is where the events show most clearly
-(Figure~\ref{fig-workload}). The reply rate, the share of direct emails
-(sent to five or fewer people) answered within seven days, jumped from
-about 6\% in August and September to 17\% in October. The median time to
-reply had been falling all year, from over two hours in early 2001 to
-about 37 minutes in November, and stayed near half an hour into 2002.
+Reply behavior changed as well (Figure~\ref{fig-workload}). Only about
+6\% of direct emails (sent to five or fewer people) were answered within
+seven days in August and September, compared with 17\% in October. The
+median reply time came down over the year, though not steadily, from
+over two hours in early 2001 to about 37 minutes in November, and it
+stayed under an hour into 2002.
 
 \begin{figure}[H]
 
@@ -556,9 +577,7 @@ earlier messages were stored with a shifted clock.}
 \end{figure}%
 
 Figure~\ref{fig-events} tests each change directly, comparing the 30
-days before and after each event. The loss disclosure stands out: email
-per day nearly doubled, and both the reply rate and the reply speed
-moved sharply.
+days before and after each event.
 
 \begin{figure}[H]
 
@@ -575,16 +594,17 @@ reply times).}
 
 \end{figure}%
 
-\begin{tcolorbox}[enhanced jigsaw, colframe=quarto-callout-note-color-frame, toprule=.15mm, arc=.35mm, leftrule=.75mm, breakable, rightrule=.15mm, colback=white, bottomrule=.15mm, left=2mm, opacityback=0]
+\begin{tcolorbox}[enhanced jigsaw, bottomrule=.15mm, left=2mm, opacityback=0, breakable, rightrule=.15mm, colframe=quarto-callout-note-color-frame, leftrule=.75mm, toprule=.15mm, arc=.35mm, colback=white]
 
 \vspace{-3mm}\textbf{What changed, and when}\vspace{3mm}
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{The loss disclosure (Oct 16) was the turning point.} The reply
-  rate rose from 10\% to 17\% and the median reply time fell from 1.3 to
-  0.7 hours (both \emph{p} \textless{} 0.001).
+  \textbf{The loss disclosure (Oct 16) was the turning point.} Email per
+  day rose by about 70\%, the reply rate rose from 10\% to 17\%, and the
+  median reply time fell from 1.3 to 0.7 hours (\emph{p} \textless{}
+  0.001 for both reply measures).
 \item
   \textbf{The bankruptcy (Dec 2) moved work into the weekend.} The
   weekend share of email doubled, from 2.8\% to 5.9\% (\emph{p}
@@ -597,13 +617,32 @@ reply times).}
 
 \end{tcolorbox}
 
+\subsection{How this compares}\label{how-this-compares}
+
+The spread of activity across more pairs matches Diesner, Frantz, and
+Carley (2005), who saw previously disconnected employees start writing
+to each other during the crisis. It contrasts with Romero, Uzzi, and
+Kleinberg (2016), who found that a hedge fund's message network
+``turtled up'' under price shocks, leaning on strong ties and insiders.
+One possible reason is the kind of shock: a price swing is routine for a
+trading firm, while a threat to the company's survival gives almost
+everyone a reason to write.
+
+The reply pattern is also unusual. In a study of 16 billion Yahoo
+emails, people who received more email in a day answered a
+\emph{smaller} share of it (Kooti et al. 2015). At Enron after October
+16, volume and the reply rate rose together. Our measures differ from
+theirs, so this is a contrast rather than a test, but it suggests the
+surge was not ordinary overload.
+
 \section{Who: did the persons of interest communicate
 differently?}\label{sec-who}
 
 {Zoom level 2 · the people}
 
-Zooming in from the network to the people, we asked whether the 28 POIs
-stood out. Spark built two tables (\texttt{enron\_poi.ipynb}). The
+The second question is about individuals, and whether the 28 POIs
+emailed differently from their coworkers. To compare them, we used Spark
+to build two tables (\texttt{enron\_poi.ipynb}). The
 \textbf{\texttt{replies}} table has one row per email and recipient (for
 emails to five or fewer people) and records whether that recipient
 answered in the same thread within seven days, and how fast. The
@@ -612,16 +651,20 @@ who sent at least 20 internal emails (automated accounts removed), with
 21 features in five families: network position (contacts, PageRank,
 betweenness), response behavior (reply rate, reply speed, share of own
 emails ignored), volume, timing (after-hours and weekend share on a
-Houston clock, exact timestamps only), and language (VADER sentiment
-(Hutto and Gilbert 2014), hedging and secrecy terms per 1,000 words).
+Houston clock), and language (VADER sentiment (Hutto and Gilbert 2014),
+hedging and secrecy terms per 1,000 words). The timing features use only
+emails with exact timestamps. An earlier version of this analysis showed
+a difference in weekend email between POIs and everyone else, which
+turned out to come from the shifted clocks on older messages and
+disappeared once we excluded them.
 
-Only 11 of the 28 POIs sent enough email to profile, so we use tests
-that make no assumptions about distributions: Mann-Whitney U tests of
-POIs against everyone else, with rank-biserial correlation as the effect
-size and Benjamini-Hochberg correction across the 21 features (Benjamini
-and Hochberg 1995). We also compare against \textbf{other mailbox
-owners}, the fairer group, since the 150 mailboxes were chosen during
-the investigation and skew senior.
+Only 11 of the 28 POIs sent enough email to profile. Because that group
+is so small, we use tests that make no assumptions about distributions:
+Mann-Whitney U tests of POIs against everyone else, with rank-biserial
+correlation as the effect size and Benjamini-Hochberg correction across
+the 21 features (Benjamini and Hochberg 1995). We also compare against
+\textbf{other mailbox owners}, the fairer group, since the 150 mailboxes
+were chosen during the investigation and skew senior.
 
 \subsection{Hubs, not different
 writers}\label{hubs-not-different-writers}
@@ -630,8 +673,11 @@ Figure~\ref{fig-effects} shows every feature at once. Eight features
 survive correction, and all of them describe \textbf{position and
 behavior}: POIs heard from and wrote to far more people, held more
 PageRank, received more email, sent more weekday email after hours, and
-were more often left unanswered. None of the \textbf{language} features
-(sentiment, hedging, secrecy terms, negativity) differ significantly.
+were more often left unanswered. The PageRank and email-received
+differences hold against employees in general, but not against other
+mailbox owners, whose medians are higher than the POIs'. None of the
+\textbf{language} features (sentiment, hedging, secrecy terms,
+negativity) differ significantly.
 
 \begin{figure}[H]
 
@@ -648,13 +694,15 @@ Diamonds mark language features. Hover for each group's median.}
 
 \end{figure}%
 
-Figure~\ref{fig-medians} puts the medians side by side for the three
-groups. The pattern is consistent: POIs sit at the center of the
-network. They heard from a median of 195 people, against 131 for other
-mailbox owners and 56 for other employees. Yet they answered only 4\% of
-the email they received (10\% and 8\% for the others), 95\% of their own
-emails went unanswered, and 22\% of their weekday email went out after
-hours, against 8\% for both other groups.
+Figure~\ref{fig-medians} shows the group medians. The typical POI heard
+from 195 people, compared with 131 for other mailbox owners and 56 for
+other employees. POIs answered about 4\% of the direct email they
+received, while the other two groups answered 10\% and 8\%, although
+this difference falls just short of significance after correction
+(adjusted \emph{p} = 0.054) and we treat it as suggestive. Their own
+emails also went unanswered slightly more often, at 95\% against 92\%
+and 88\%, and 22\% of their weekday email was sent after hours, against
+8\% in both other groups.
 
 \begin{figure}[H]
 
@@ -672,13 +720,14 @@ blue) against other mailbox owners (mid blue) and other employees
 
 \subsection{Could a model find them?}\label{could-a-model-find-them}
 
-If POIs behave like hubs, can a model flag them from email alone? We
-trained logistic regression and random forest models on the
-\texttt{people} table, leaving out the features that use the POI label
-itself (share of email to or from POIs), with repeated stratified
-cross-validation. Because POIs are only 1\% of people, we judge the
-models by average precision and by how many POIs they rank in the top
-11, not by accuracy (Table~\ref{tbl-models}).
+A difference between groups does not mean that individuals can be
+identified, so we also tested whether a model could pick out POIs from
+their email behavior. We trained logistic regression and random forest
+models on the \texttt{people} table, leaving out the features that use
+the POI label itself (share of email to or from POIs), with repeated
+stratified cross-validation. Because POIs are only 1\% of people, we
+judge the models by average precision and by how many POIs they rank in
+the top 11, not by accuracy (Table~\ref{tbl-models}).
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
@@ -723,13 +772,14 @@ Logistic regression & 0.149 & 0.010 & 0.823 & \textbf{2 of 11} \\
 Random forest & 0.109 & 0.010 & 0.879 & 1 of 11 \\
 \end{longtable}
 
-The best model places \textbf{2 of 11 POIs} in its top 11: Kenneth Lay
-at \#2 and Timothy Belden at \#10 (Figure~\ref{fig-ranking}). Its other
-top picks are mostly senior employees and mailbox owners, which is
-exactly what the effect sizes predict: the model learns \emph{seniority
-and centrality}, which POIs share with many senior people who were never
-persons of interest. We show non-POIs by role only; a high score is not
-an accusation.
+The best model places only \textbf{2 of 11 POIs} in its top 11: Kenneth
+Lay at \#2 and Timothy Belden at \#10 (Figure~\ref{fig-ranking}). Three
+of its other nine picks are mailbox owners. This is what the effect
+sizes predict: the model learns \emph{centrality}, which POIs share with
+many well-connected people who were never persons of interest. The
+pattern looks like seniority, but the corpus has no job titles, so we
+cannot test that directly. We show non-POIs by role only; a high score
+is not an accusation.
 
 \begin{figure}[H]
 
@@ -744,53 +794,43 @@ ranks as most POI-like. POIs are named; everyone else is shown by role.}
 
 \end{figure}%
 
-\begin{tcolorbox}[enhanced jigsaw, colframe=quarto-callout-note-color-frame, toprule=.15mm, arc=.35mm, leftrule=.75mm, breakable, rightrule=.15mm, colback=white, bottomrule=.15mm, left=2mm, opacityback=0]
+\subsection{How this compares}\label{how-this-compares-1}
 
-\vspace{-3mm}\textbf{Who sat at the center}\vspace{3mm}
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{POIs were hubs.} They heard from a median of 195 people, more
-  than other mailbox owners (131) or other employees (56), and held more
-  PageRank and received more email than other employees.
-\item
-  \textbf{They answered less and worked later.} A 4\% reply rate, 95\%
-  of their own emails unanswered, and 22\% of weekday email sent after
-  hours.
-\item
-  \textbf{They wrote like everyone else.} No significant difference in
-  sentiment, hedging, secrecy or negativity.
-\item
-  \textbf{Behavior shows role, not guilt.} The best model flags 2 of 11
-  POIs; its other top picks are senior colleagues.
-\end{itemize}
-
-\end{tcolorbox}
+Rowe et al. (2007) inferred rank at Enron from communication patterns,
+which may explain why a model trained to find POIs mostly finds central
+people. Our language result is harder to interpret. With only 11 POIs, a
+small difference could easily be missed, and Keila and Skillicorn (2005)
+looked for different cues than we did: fewer first-person pronouns and
+exclusive words, and more negative emotion and action verbs. We measured
+sentiment, hedging and secrecy terms, averaged over everything a person
+sent. A handful of deceptive emails would be lost in that average, so
+our result does not contradict theirs, and it is one reason the next
+section searches individual messages.
 
 \section{What: finding the emails that mattered}\label{sec-what}
 
 {Zoom level 3 · the words}
 
-Nobody writes ``let's hide losses.'' They write ``Raptor unwind.''
-
-Keyword search fails on this corpus because the important emails rarely
-use the words an investigator would type. So we built search by meaning
-(\texttt{embed\_emails.py}, \texttt{semantic\_search.ipynb};
-Figure~\ref{fig-search}). Spark strips quoted replies, forwards and
-near-empty messages from each email, then embeds the remaining 226,504
-emails in parallel across 64 partitions with \texttt{all-MiniLM-L6-v2},
-a compact sentence-transformer that maps text to 384 numbers capturing
-its meaning (Reimers and Gurevych 2019; Wang et al. 2020). The
-normalized vectors go into a FAISS \texttt{IndexFlatIP} index, where the
-inner product equals cosine similarity (Johnson, Douze, and Jégou 2021),
-and the index is saved to S3. A question is embedded the same way and
-matched against every email in well under a second. Each result carries
-context from Q1 and Q2: whether the sender or recipients are POIs, the
-sender's \textbf{network role} from the \texttt{people} table (hub, well
-connected or typical by PageRank), and the \textbf{reply time} from the
-\texttt{replies} table. \texttt{show\_thread()} opens any result's full
-thread.
+The last question is about what the emails say. Keyword search is
+limited here because important emails often don't use the terms an
+investigator would type: the messages about reversing Raptor-related
+income, for example, are titled ``Raptor unwind'' rather than anything
+about moving losses off the books. We therefore built a search that
+matches on meaning (\texttt{embed\_emails.py},
+\texttt{semantic\_search.ipynb}; Figure~\ref{fig-search}). Spark strips
+quoted replies, forwards and near-empty messages from each email, then
+embeds the remaining 226,504 emails in parallel across 64 partitions
+with \texttt{all-MiniLM-L6-v2}, a compact sentence-transformer that maps
+text to 384 numbers capturing its meaning (Reimers and Gurevych 2019;
+Wang et al. 2020). The normalized vectors go into a FAISS
+\texttt{IndexFlatIP} index, where the inner product equals cosine
+similarity (Johnson, Douze, and Jégou 2021), and the index is saved to
+S3. A question is embedded the same way and matched against every email
+in well under a second. Each result carries context from Q1 and Q2:
+whether the sender or recipients are POIs, the sender's \textbf{network
+role} from the \texttt{people} table (hub, well connected or typical by
+PageRank), and the \textbf{reply time} from the \texttt{replies} table.
+\texttt{show\_thread()} opens any result's full thread.
 
 \begin{figure}[H]
 
@@ -830,90 +870,80 @@ special purpose entities and partnerships to hide debt (POIs only) & 4 & 2001-12
 \caption{Selected results for four plain-English queries (rank among the top 10).}
 \end{table}
 
-The first query never mentions Raptor, yet it surfaces the October 9 and
-October 19 emails that book the reversal of \$710 million in
-Raptor-related income, a week before and three days after the loss
-disclosure. Asking about shredding finds Enron's own
-document-preservation notices from late October 2001, when Andersen's
-shredding was under way. Asking about the stock finds an employee
-writing directly to Kenneth Lay on November 7. Restricting results to
-POIs finds a November 2001 exchange with Raymond Bowen about debt
-funding to Enron Corp.
+Our first query was ``moving losses off the books.'' Two of its ten
+results are the October 9 and October 19 emails that book the reversal
+of \$710 million in Raptor-related income, one sent a week before the
+loss disclosure and the other three days after it. A query about
+shredding documents returns Enron's own document-preservation notices
+from late October 2001, when Andersen's shredding was under way, and a
+query about the stock price returns the November 7 email to Kenneth Lay
+mentioned in the introduction. When we restricted results to POIs, a
+query about hiding debt returned a November 2001 exchange with Raymond
+Bowen about debt funding to Enron Corp.
 
-Search is not magic. Ranks matter: the two Raptor emails are fifth and
-ninth for their query, behind older messages about trading-book losses.
-Mailing lists and newsletters score high on broad topics (the top hits
-for ``California energy crisis'' are an AEI conference announcement and
-an industry newsletter). And every result still has to be read by a
-person.
-
-\begin{tcolorbox}[enhanced jigsaw, colframe=quarto-callout-note-color-frame, toprule=.15mm, arc=.35mm, leftrule=.75mm, breakable, rightrule=.15mm, colback=white, bottomrule=.15mm, left=2mm, opacityback=0]
-
-\vspace{-3mm}\textbf{What the words show}\vspace{3mm}
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Meaning beats keywords.} Plain questions surface the Raptor
-  unwind entries, the document-preservation notices, and an employee's
-  direct appeal to Kenneth Lay, most of which don't use the query's
-  words.
-\item
-  \textbf{Context makes results usable.} Network role and reply time,
-  carried over from Q1 and Q2, show who an email came from and whether
-  anyone answered.
-\item
-  \textbf{A person still decides.} The right email is often in the top
-  10, not at \#1.
-\end{itemize}
-
-\end{tcolorbox}
+The rankings are far from perfect. The two Raptor emails come fifth and
+ninth for their query, behind older messages about trading-book losses,
+and mailing lists and newsletters score high on broad topics: the top
+hits for ``California energy crisis'' are an AEI conference announcement
+and an industry newsletter. In practice, search reduces the archive to a
+short list that someone still has to read.
 
 \section{Discussion}\label{discussion}
 
-The three questions fit together. Q1 shows \textbf{when}: October 2001,
-the month of the loss disclosure, is when the company's communication
-changed most. Email peaked, spread across more people, became more
-two-way, and got answered faster, while centrality concentrated in a few
-executives. Q2 shows \textbf{who}: the persons of interest sat at the
-center of that network, but their writing did not give them away, and a
-model trained on behavior could not reliably pick them out. Q3 shows
-\textbf{what}: the substance was in the words, and searching by meaning
-makes the key documents findable in seconds.
+The three analyses are most useful together. The monthly network
+identifies October 2001 as the point where communication changed, but it
+says nothing about the content of the emails, and the individual
+profiles reduce that content to a few averages. Semantic search recovers
+the content, although it treats every email the same regardless of who
+sent it or when. Combining them adds context that none has alone. The
+October 9 email about unwinding the Raptors, for instance, is easier to
+interpret knowing that it was sent a week before the loss became public,
+in the busiest month we measured.
 
-The practical lesson is a division of labor. Aggregate patterns, such as
-reply rates, centrality and timing, show \emph{where} to look and
-\emph{when}. Semantic search shows \emph{what} happened. People still
-have to decide who is responsible.
+Our results do not support using email behavior to decide who was
+involved in wrongdoing. Every measure in this report could be computed
+by a company on its own email, and a ranking of employees by score would
+look precise, but ours placed nine people who were never persons of
+interest in its top 11 alongside two POIs. The same scores applied to a
+current workforce would mostly single out people who are well connected.
+
+We think these measures are better suited to narrowing a search. Email
+volume and the reply rate both rose sharply in October 2001, and that is
+visible without reading a single message, which would help an
+investigator decide where to start in an archive of this size.
 
 \section{Limitations}\label{limitations}
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Behavior, not intent.} Every measure here describes how people
-  communicated. None measures guilt, and the classifier results show why
-  behavior alone should never be used to accuse anyone.
+  \textbf{One unusual company.} This archive ends in a collapse, and
+  patterns found here may not hold in healthier organizations (Josephs,
+  Peng, and Crawford 2022).
 \item
   \textbf{Coverage.} The corpus is 150 mailboxes chosen by
   investigators, not the whole company. People outside those mailboxes
   appear only when they wrote to or received email from someone inside,
   and a reply is visible only when one side's mailbox is in the corpus.
+  Some messages were also removed at the request of affected employees
+  (Cohen 2015).
 \item
   \textbf{Few POIs.} Only 11 of the 28 POIs sent 20 or more emails, so
   Q2's comparisons have little statistical power, and personal alias
   addresses are merged only for POIs.
 \item
-  \textbf{Timestamps.} Emails from before mid-2001 were stored with a
-  shifted clock, so all after-hours and weekend measures use exact
-  timestamps only, and monthly trends for them start in April 2001.
+  \textbf{Timestamps.} Because of the shifted clocks, monthly
+  after-hours and weekend trends start in April 2001.
+\item
+  \textbf{Authenticity.} In April 2026 the
+  \href{https://www.cs.cmu.edu/~enron/}{corpus's distribution page}
+  added a note that a technical flaw had let Enron users impersonate
+  others, and that forged mailboxes were reported at the time. We cannot
+  detect such messages, so a single email's sender should be treated as
+  likely, not certain.
 \item
   \textbf{The thin tail.} The archive thins quickly after the
   bankruptcy; months from early 2002 rest on far fewer people.
-\item
-  \textbf{Scale of the cluster runs.} As described in the architecture
-  section, only the Q1 pair-ranking job ran on the multi-node cluster;
-  the other jobs ran Spark on one machine.
 \end{itemize}
 
 \section{Future work}\label{future-work}
@@ -946,7 +976,7 @@ All code is in the project's
 repository}. The raw corpus is public (Cohen 2015). Run order:
 \texttt{ingest\_enron.py} → \texttt{enron\_eda.ipynb} →
 \texttt{embed\_emails.py} → \texttt{enron\_poi.ipynb} →
-\texttt{enron\_network\_monthly.ipynb} →
+\texttt{enron\_network.ipynb} → \texttt{enron\_network\_monthly.ipynb} →
 \texttt{semantic\_search.ipynb}, on an EC2 instance with S3 access, Java
 17+, and the packages in \texttt{requirements.txt}. This report is in
 \texttt{report/}: \texttt{report/scripts/extract\_data.py} reads the
@@ -979,6 +1009,12 @@ Lefebvre. 2008. {``Fast Unfolding of Communities in Large Networks.''}
 Cohen, William W. 2015. {``Enron Email Dataset.''} Carnegie Mellon
 University. \url{https://www.cs.cmu.edu/~enron/}.
 
+\bibitem[\citeproctext]{ref-diesner2005communication}
+Diesner, Jana, Terrill L. Frantz, and Kathleen M. Carley. 2005.
+{``Communication Networks from the {Enron} Email Corpus: {`It's Always
+about the People. {Enron} Is No Different'}.''} \emph{Computational and
+Mathematical Organization Theory} 11 (3): 201--28.
+
 \bibitem[\citeproctext]{ref-healy2003fall}
 Healy, Paul M., and Krishna G. Palepu. 2003. {``The Fall of {Enron}.''}
 \emph{Journal of Economic Perspectives} 17 (2): 3--26.
@@ -994,10 +1030,27 @@ Johnson, Jeff, Matthijs Douze, and Hervé Jégou. 2021. {``Billion-Scale
 Similarity Search with {GPUs}.''} \emph{IEEE Transactions on Big Data} 7
 (3): 535--47.
 
+\bibitem[\citeproctext]{ref-josephs2022hierarchy}
+Josephs, Nathaniel, Sida Peng, and Forrest W. Crawford. 2022.
+{``Communication Network Dynamics in a Large Organizational
+Hierarchy.''} arXiv:2208.01208. \url{https://arxiv.org/abs/2208.01208}.
+
+\bibitem[\citeproctext]{ref-keila2005deception}
+Keila, P. S., and D. B. Skillicorn. 2005. {``Detecting Unusual and
+Deceptive Communication in Email.''} 2005-498. School of Computing,
+Queen's University.
+\url{https://research.cs.queensu.ca/TechReports/Reports/2005-498.pdf}.
+
 \bibitem[\citeproctext]{ref-klimt2004enron}
 Klimt, Bryan, and Yiming Yang. 2004. {``The {Enron} Corpus: A New
 Dataset for Email Classification Research.''} In \emph{Machine Learning:
 ECML 2004}, 3201:217--26. Lecture Notes in Computer Science. Springer.
+
+\bibitem[\citeproctext]{ref-kooti2015overload}
+Kooti, Farshad, Luca Maria Aiello, Mihajlo Grbovic, Kristina Lerman, and
+Amin Mantrach. 2015. {``Evolution of Conversations in the Age of Email
+Overload.''} In \emph{Proceedings of the 24th International Conference
+on World Wide Web}. \url{https://arxiv.org/abs/1504.00704}.
 
 \bibitem[\citeproctext]{ref-page1999pagerank}
 Page, Lawrence, Sergey Brin, Rajeev Motwani, and Terry Winograd. 1999.
@@ -1015,6 +1068,17 @@ Embeddings Using {Siamese} {BERT}-Networks.''} In \emph{Proceedings of
 the 2019 Conference on Empirical Methods in Natural Language Processing
 and the 9th International Joint Conference on Natural Language
 Processing (EMNLP-IJCNLP)}, 3982--92.
+
+\bibitem[\citeproctext]{ref-romero2016stress}
+Romero, Daniel M., Brian Uzzi, and Jon Kleinberg. 2016. {``Social
+Networks Under Stress.''} In \emph{Proceedings of the 25th International
+Conference on World Wide Web}. \url{https://arxiv.org/abs/1602.00572}.
+
+\bibitem[\citeproctext]{ref-rowe2007hierarchy}
+Rowe, Ryan, Germán Creamer, Shlomo Hershkop, and Salvatore J. Stolfo.
+2007. {``Automated Social Hierarchy Detection Through Email Network
+Analysis.''} In \emph{Proceedings of the Joint 9th WebKDD and 1st
+SNA-KDD Workshop on Web Mining and Social Network Analysis}, 109--17.
 
 \bibitem[\citeproctext]{ref-shetty2004enron}
 Shetty, Jitesh, and Jafar Adibi. 2004. {``The {Enron} Email Dataset:
