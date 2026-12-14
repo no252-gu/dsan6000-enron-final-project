@@ -11,7 +11,7 @@ the model once per partition.
 
 Usage (on EC2, inside tmux, with the venv active):
     python embed_emails.py --limit 2000     # quick test: 2,000 emails, a couple of minutes
-    python embed_emails.py                  # full run: ~230K emails, roughly 45-90 min on a t3.large
+    python embed_emails.py                  # full run: ~230K emails, about 2.5 hours on a t3.large
                                             (on an 8 GB machine, add a swap file first)
 
 

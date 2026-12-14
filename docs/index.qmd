@@ -107,7 +107,7 @@ We ran Apache Spark [@zaharia2016spark] on a standalone cluster of three `t3.lar
 
 Getting the cluster to run taught us three things. First, a worker could join the cluster but not start executors because its disk was full of cached dependencies from earlier runs; clearing them freed 2 GB. Second, the Parquet files store nanosecond timestamps, which Spark reads only after enabling nanosecond timestamp support. Third, the embedding job needed many small partitions (64) rather than a few large ones, or it ran out of memory.
 
-We are open about one limit. During the cluster run, only one of the two workers registered with the master, so that job ran on two instances. The later, heavier jobs (the monthly network, the Q2 people tables, and the embeddings) ran Spark in local mode on a single `t3.large` with 8 GB of swap: the full monthly network takes about 3 minutes, the Q2 pipeline about 8 minutes, and the embedding run 45–90 minutes. All of them are written as ordinary Spark jobs over S3 data and would run unchanged on the full cluster.
+We are open about one limit. During the cluster run, only one of the two workers registered with the master, so that job ran on two instances. The later, heavier jobs (the monthly network, the Q2 people tables, and the embeddings) ran Spark in local mode on a single `t3.large` with 8 GB of swap: the full monthly network takes about 3 minutes, the Q2 pipeline about 8 minutes, and the embedding run about 2.5 hours. All of them are written as ordinary Spark jobs over S3 data and would run unchanged on the full cluster.
 
 ## When: how the company's communication changed {#sec-when}
 

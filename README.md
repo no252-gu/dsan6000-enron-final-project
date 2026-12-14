@@ -113,7 +113,7 @@ The notebook then compares POIs with other mailbox owners and other employees us
 
 **Findings.** Plain questions surface the key documents without keyword matching: the Raptor unwind emails, Enron's document-preservation notices from October 2001, an employee writing to Ken Lay about the stock price, and POI emails about debt funding.
 
-**How to run.** Run `python embed_emails.py --limit 2000` as a quick test, then `python embed_emails.py` for the full run (about 45–90 minutes on a t3.large). Then run `semantic_search.ipynb`. It reads the Q2 tables from `~/enron_out` if present, otherwise from S3.
+**How to run.** Run `python embed_emails.py --limit 2000` as a quick test, then `python embed_emails.py` for the full run (about 2.5 hours on a t3.large). Then run `semantic_search.ipynb`. It reads the Q2 tables from `~/enron_out` if present, otherwise from S3.
 
 ## Timestamp note (affects send-time measures)
 
